@@ -61,7 +61,8 @@ Files: `src/components/Header/`, `src/components/Footer/` (both empty).
 
 <!-- - [DB] Header: the GameSphere name, links to Feed, Games, and Profile, the signed-in user's name, and a sign-out button. -->
 
-- [2 DB] Footer: the project name and the four contributors.
+<!-- - [2 DB] Footer: the project name and the four contributors. -->
+
 - [3 DB] Show both on every page except Login and Register.
 
 ### 6. Game catalog: GameList and GameCard

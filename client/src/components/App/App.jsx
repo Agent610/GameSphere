@@ -4,7 +4,7 @@ import Register from "../../pages/Register/Register.jsx";
 import "./App.css";
 import apiRequest from "../../utils/api.js";
 import { Routes, Route, Navigate, useNavigate } from "react-router-dom";
-import Header from "../Header/Header.jsx";
+import AuthenticatedLayout from "../AuthenticatedLayout/AuthenticatedLayout.jsx";
 
 function App() {
   const [message, setMessage] = useState("");
@@ -142,23 +142,25 @@ function App() {
           }
         />
         <Route
-          path="/"
           element={
             user ? (
-              <>
-                <Header user={user} onLogout={handleLogout} />
-
-                <main>
-                  <h1>Welcome to GameSphere, {user.firstName}!</h1>
-                  <p>You are now successfully signed in.</p>
-                  <button onClick={handleLogout}>Sign Out</button>
-                </main>
-              </>
+              <AuthenticatedLayout user={user} onLogout={handleLogout} />
             ) : (
               <Navigate to="/login" replace />
             )
           }
-        />
+        >
+          <Route
+            path="/"
+            element={
+              <main>
+                <h1>Welcome to GameSphere, {user?.firstName}!</h1>
+                <p>You are successfully signed in.</p>
+              </main>
+            }
+          />
+        </Route>
+
         <Route
           path="*"
           element={<Navigate to={user ? "/" : "/login"} replace />}
