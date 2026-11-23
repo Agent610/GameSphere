@@ -63,7 +63,7 @@ Files: `src/components/Header/`, `src/components/Footer/` (both empty).
 
 <!-- - [2 DB] Footer: the project name and the four contributors. -->
 
-- [3 DB] Show both on every page except Login and Register.
+<!-- - [3 DB] Show both on every page except Login and Register. -->
 
 ### 6. Game catalog: GameList and GameCard
 
@@ -82,7 +82,8 @@ Files: `src/components/GameList/`, `src/components/GameCard/` (both empty).
 
 File: `src/components/Profile/` (empty).
 
-- [9 DB] Show the signed-in user's name, username, and platform.
+<!-- - [9 DB] Show the signed-in user's name, username, and platform. -->
+
 - [10 DB] **Library:** load `GET /api/me/games` and show three groups by `status`: Completed, Playing, and Next to Play. Each entry holds the full game under `game`.
 - [11 DB] Let the user move a game between groups with `PATCH /api/me/games/:entryId` and `{ status }`, and remove it with `DELETE /api/me/games/:entryId`. Note that `:entryId` is the entry's `_id`, not the game's.
 - [12 DB] **Wishlist:** load `GET /api/me/wishlist`, with a remove button calling `DELETE /api/me/wishlist/:itemId`.

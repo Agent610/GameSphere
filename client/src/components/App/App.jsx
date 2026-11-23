@@ -5,6 +5,7 @@ import "./App.css";
 import apiRequest from "../../utils/api.js";
 import { Routes, Route, Navigate, useNavigate } from "react-router-dom";
 import AuthenticatedLayout from "../AuthenticatedLayout/AuthenticatedLayout.jsx";
+import Profile from "../Profile/Profile.jsx";
 
 function App() {
   const [message, setMessage] = useState("");
@@ -159,6 +160,8 @@ function App() {
               </main>
             }
           />
+
+          <Route path="/profile" element={<Profile user={user} />} />
         </Route>
 
         <Route
