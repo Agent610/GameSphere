@@ -84,7 +84,8 @@ File: `src/components/Profile/` (empty).
 
 <!-- - [9 DB] Show the signed-in user's name, username, and platform. -->
 
-- [10 DB] **Library:** load `GET /api/me/games` and show three groups by `status`: Completed, Playing, and Next to Play. Each entry holds the full game under `game`.
+<!-- - [10 DB] **Library:** load `GET /api/me/games` and show three groups by `status`: Completed, Playing, and Next to Play. Each entry holds the full game under `game`. -->
+
 - [11 DB] Let the user move a game between groups with `PATCH /api/me/games/:entryId` and `{ status }`, and remove it with `DELETE /api/me/games/:entryId`. Note that `:entryId` is the entry's `_id`, not the game's.
 - [12 DB] **Wishlist:** load `GET /api/me/wishlist`, with a remove button calling `DELETE /api/me/wishlist/:itemId`.
 - [13 DB] **Edit profile:** a form that sends any of `firstName`, `lastName`, `platform`, `username` to `PATCH /api/users/me`.
