@@ -5,7 +5,7 @@ function Footer() {
     "Devin Bhavsar",
     "Alejandro Jimenez",
     "Matthew Richards",
-    "John Siordia",
+    "Angel Armas",
   ];
 
   return (

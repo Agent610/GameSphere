@@ -75,4 +75,4 @@ GameSphere provides a personalized feed that brings together updates from follow
 - Devin Bhavsar
 - Alejandro Jimenez
 - Matthew Richards
-- John Siordia
+- Angel Armas
