@@ -6,6 +6,7 @@ import apiRequest from "../../utils/api.js";
 import { Routes, Route, Navigate, useNavigate } from "react-router-dom";
 import AuthenticatedLayout from "../AuthenticatedLayout/AuthenticatedLayout.jsx";
 import Profile from "../Profile/Profile.jsx";
+import GameList from "../GameList/GameList.jsx";
 
 function App() {
   const [message, setMessage] = useState("");
@@ -163,6 +164,8 @@ function App() {
 
           <Route path="/profile" element={<Profile user={user} />} />
         </Route>
+
+        <Route path="/games" element={<GameList />} />
 
         <Route
           path="*"

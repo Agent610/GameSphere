@@ -83,7 +83,23 @@ function Profile({ user }) {
           <h3>Completed</h3>
           {completedGames.length > 0 ? (
             completedGames.map((entry) => (
-              <p key={entry._id}>{entry.game.title}</p>
+              <div key={entry._id} className="library-game">
+                <p key={entry._id}>{entry.game.title}</p>
+
+                <select
+                  value={entry.status}
+                  onChange={(event) =>
+                    handleStatusChange(entry._id, event.target.value)
+                  }
+                >
+                  <option value="next">"Next to Play</option>
+                  <option value="playing">Playing</option>
+                  <option value="completed">Completed</option>
+                </select>
+                <button onClick={() => handleRemoveGame(entry._id)}>
+                  Remove
+                </button>
+              </div>
             ))
           ) : (
             <p>No completed games yet, play some games !</p>
@@ -94,7 +110,24 @@ function Profile({ user }) {
           <h3>Playing</h3>
           {playingGames.length > 0 ? (
             playingGames.map((entry) => (
-              <p key={entry._id}>{entry.game.title}</p>
+              <div key={entry._id} className="library-game">
+                <p>{entry.game.title}</p>
+
+                <select
+                  value={entry.status}
+                  onChange={(event) =>
+                    handleStatusChange(entry._id, event.target.value)
+                  }
+                >
+                  <option value="next">Next to Play</option>
+                  <option value="playing">Playing</option>
+                  <option value="completed">Completed</option>
+                </select>
+
+                <button onClick={() => handleRemoveGame(entry._id)}>
+                  Remove
+                </button>
+              </div>
             ))
           ) : (
             <p>No games currently being played.</p>
@@ -105,7 +138,24 @@ function Profile({ user }) {
           <h3>Next to Play</h3>
           {nextToPlayGames.length > 0 ? (
             nextToPlayGames.map((entry) => (
-              <p key={entry._id}>{entry.game.title}</p>
+              <div key={entry._id} className="library-game">
+                <p>{entry.game.title}</p>
+
+                <select
+                  value={entry.status}
+                  onChange={(event) =>
+                    handleStatusChange(entry._id, event.target.value)
+                  }
+                >
+                  <option value="next">Next to Play</option>
+                  <option value="playing">Playing</option>
+                  <option value="completed">Completed</option>
+                </select>
+
+                <button onClick={() => handleRemoveGame(entry._id)}>
+                  Remove
+                </button>
+              </div>
             ))
           ) : (
             <p>No games in your upcoming list.</p>
