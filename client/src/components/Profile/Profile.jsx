@@ -4,6 +4,15 @@ import "./Profile.css";
 
 function Profile({ user }) {
   const [library, setLibrary] = useState([]);
+  const [wishlist, setWishlist] = useState([]);
+  const [isEditing, setIsEditing] = useState(false);
+
+  const [profileForm, setProfileForm] = useState({
+    firstName: user.firstName,
+    lastName: user.lastName,
+    platform: user.platform,
+    username: user.username,
+  });
 
   const completedGames = library.filter(
     (entry) => entry.status === "completed",
@@ -41,6 +50,46 @@ function Profile({ user }) {
     }
   }
 
+  async function handleRemoveWishlistItem(itemId) {
+    try {
+      await apiRequest(`/api/me/wishlist/${itemId}`, {
+        method: "DELETE",
+      });
+
+      setWishlist((currentWishlist) =>
+        currentWishlist.filter((item) => item._id !== itemId),
+      );
+    } catch (error) {
+      console.error("Failed to remove wishlist item:", error);
+    }
+  }
+
+  async function handleProfileUpdate(event) {
+    event.preventDefault();
+
+    try {
+      await apiRequest("/api/users/me", {
+        method: "PATCH",
+        body: JSON.stringify(profileForm),
+      });
+
+      alert("Profile updated successfully.");
+    } catch (error) {
+      console.error("Failed to update profile:", error);
+      alert("Failed to update the profile try again.");
+    }
+    setIsEditing(false);
+  }
+
+  function handleProfileChange(event) {
+    const { name, value } = event.target;
+
+    setProfileForm((currentForm) => ({
+      ...currentForm,
+      [name]: value,
+    }));
+  }
+
   useEffect(() => {
     async function fetchLibrary() {
       try {
@@ -51,7 +100,17 @@ function Profile({ user }) {
       }
     }
 
+    async function fetchWishList() {
+      try {
+        const data = await apiRequest("/api/me/wishlist");
+        setWishlist(data.items);
+      } catch (error) {
+        console.error("Failed to load wishlist:", error);
+      }
+    }
+
     fetchLibrary();
+    fetchWishList();
   }, []);
 
   return (
@@ -62,19 +121,78 @@ function Profile({ user }) {
         <div className="profile-info-item">
           <h2>Name</h2>
           <p>
-            {user.firstName} {user.lastName}
+            {profileForm.firstName} {profileForm.lastName}
           </p>
         </div>
 
         <div className="profile-info-item">
           <h2>Username</h2>
-          <p>{user.username}</p>
+          <p>{profileForm.username}</p>
         </div>
 
         <div className="profile-info-item">
           <h2>Platform</h2>
-          <p>{user.platform}</p>
+          <p>{profileForm.platform}</p>
         </div>
+      </div>
+
+      <div className="profile-edit">
+        <button onClick={() => setIsEditing(true)}>Edit Profile</button>
+
+        {isEditing && (
+          <div className="profile-modal-overlay">
+            <div className="profile-modal">
+              <h2>Edit Profile</h2>
+
+              <form onSubmit={handleProfileUpdate}>
+                <label>
+                  First Name
+                  <input
+                    type="text"
+                    name="firstName"
+                    value={profileForm.firstName}
+                    onChange={handleProfileChange}
+                  />
+                </label>
+
+                <label>
+                  Last Name
+                  <input
+                    type="text"
+                    name="lastName"
+                    value={profileForm.lastName}
+                    onChange={handleProfileChange}
+                  />
+                </label>
+
+                <label>
+                  Platform
+                  <input
+                    type="text"
+                    name="platform"
+                    value={profileForm.platform}
+                    onChange={handleProfileChange}
+                  />
+                </label>
+
+                <label>
+                  Username
+                  <input
+                    type="text"
+                    name="username"
+                    value={profileForm.username}
+                    onChange={handleProfileChange}
+                  />
+                </label>
+
+                <button type="submit">Save Changes</button>
+                <button type="button" onClick={() => setIsEditing(false)}>
+                  Cancel
+                </button>
+              </form>
+            </div>
+          </div>
+        )}
       </div>
 
       <div className="profile-library">
@@ -92,7 +210,7 @@ function Profile({ user }) {
                     handleStatusChange(entry._id, event.target.value)
                   }
                 >
-                  <option value="next">"Next to Play</option>
+                  <option value="next">Next to Play</option>
                   <option value="playing">Playing</option>
                   <option value="completed">Completed</option>
                 </select>
@@ -161,6 +279,24 @@ function Profile({ user }) {
             <p>No games in your upcoming list.</p>
           )}
         </div>
+      </div>
+
+      <div className="profile-wishlist">
+        <h2>My Wishlist</h2>
+
+        {wishlist.length > 0 ? (
+          wishlist.map((item) => (
+            <div key={item._id} className="wishlist-item">
+              <p>{item.game.title}</p>
+
+              <button onClick={() => handleRemoveWishlistItem(item._id)}>
+                Remove
+              </button>
+            </div>
+          ))
+        ) : (
+          <p>Your wishlist is currently empty.</p>
+        )}
       </div>
     </section>
   );

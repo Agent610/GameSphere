@@ -86,9 +86,12 @@ File: `src/components/Profile/` (empty).
 
 <!-- - [10 DB] **Library:** load `GET /api/me/games` and show three groups by `status`: Completed, Playing, and Next to Play. Each entry holds the full game under `game`. -->
 
-- [11 DB] Let the user move a game between groups with `PATCH /api/me/games/:entryId` and `{ status }`, and remove it with `DELETE /api/me/games/:entryId`. Note that `:entryId` is the entry's `_id`, not the game's.
-- [12 DB] **Wishlist:** load `GET /api/me/wishlist`, with a remove button calling `DELETE /api/me/wishlist/:itemId`.
-- [13 DB] **Edit profile:** a form that sends any of `firstName`, `lastName`, `platform`, `username` to `PATCH /api/users/me`.
+<!-- - [11 DB] Let the user move a game between groups with `PATCH /api/me/games/:entryId` and `{ status }`, and remove it with `DELETE /api/me/games/:entryId`. Note that `:entryId` is the entry's `_id`, not the game's.  NEEDS TESTING-->
+
+<!-- - [12 DB] **Wishlist:** load `GET /api/me/wishlist`, with a remove button calling `DELETE /api/me/wishlist/:itemId`. -->
+
+<!-- - [13 DB] **Edit profile:** a form that sends any of `firstName`, `lastName`, `platform`, `username` to `PATCH /api/users/me`. -->
+
 - [14 DB] **Other people's profiles** (`/users/:userId`): load `GET /api/users/:userId` and their posts from `GET /api/posts/user/:userId`. Add a Follow button (`POST /api/users/:userId/follow`) that becomes Unfollow (`DELETE` on the same path). To know which to show, check whether the user appears in `GET /api/users/<your id>/following`.
 
 ### 8. Feed
