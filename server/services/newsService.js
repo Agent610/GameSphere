@@ -158,7 +158,7 @@ function configuredFeeds() {
     return DEFAULT_NEWS_FEEDS;
   }
 
-  return raw
+  const feeds = raw
     .split(",")
     .map((value) => value.trim())
     .filter(Boolean)
@@ -190,6 +190,16 @@ function configuredFeeds() {
       }
       return { url: url.toString() };
     });
+
+  if (feeds.length === 0) {
+    throw new ApiError(
+      503,
+      "NEWS_PROVIDER_NOT_CONFIGURED",
+      "NEWS_FEED_URLS must be a comma-separated list of URLs",
+    );
+  }
+
+  return feeds;
 }
 
 async function fetchFeed(feed) {

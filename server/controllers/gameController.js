@@ -11,7 +11,12 @@ import {
   PLATFORM_GROUPS,
 } from "../utils/constants.js";
 import { getPagination, escapeRegex } from "../utils/pagination.js";
-import { requireObjectId, requireText } from "../utils/requestValidation.js";
+import {
+  optionalDate,
+  optionalText,
+  requireObjectId,
+  requireText,
+} from "../utils/requestValidation.js";
 
 // The MongoDB sort for each ?sort= value. Every one ends on _id, so games that
 // tie keep the same order from page to page.
@@ -152,7 +157,10 @@ export async function createGame(request, response) {
   // added here is found by the same ?platform= filter as an imported one.
   if (
     !Array.isArray(gamePlatforms) ||
-    gamePlatforms.some((platform) => !CATALOG_PLATFORM_NAMES.has(platform))
+    gamePlatforms.some(
+      (platform) =>
+        typeof platform !== "string" || !CATALOG_PLATFORM_NAMES.has(platform),
+    )
   ) {
     throw new ApiError(
       400,
@@ -160,42 +168,74 @@ export async function createGame(request, response) {
       "Provide supported platforms as an array",
     );
   }
-  if (
-    !Array.isArray(genres) ||
-    genres.some((genre) => typeof genre !== "string")
-  ) {
+  if (!Array.isArray(genres)) {
     throw new ApiError(
       400,
       "INVALID_GENRES",
       "Genres must be an array of strings",
     );
   }
+  const normalizedGenres = genres.map((genre) => {
+    if (typeof genre !== "string") {
+      throw new ApiError(
+        400,
+        "INVALID_GENRES",
+        "Genres must be an array of strings",
+      );
+    }
+    const trimmed = genre.trim();
+    if (!trimmed || trimmed.length > 80) {
+      throw new ApiError(
+        400,
+        "INVALID_GENRES",
+        "Each genre must be 1 to 80 characters",
+      );
+    }
+    return trimmed;
+  });
+
   // The client will put coverUrl into an <img> tag, so only accept real web
   // links. This rejects things like "javascript:..." URLs.
-  if (
-    request.body.coverUrl !== undefined &&
-    (typeof request.body.coverUrl !== "string" ||
-      !validator.isURL(request.body.coverUrl, {
+  let coverUrl;
+  if (request.body.coverUrl !== undefined) {
+    if (typeof request.body.coverUrl !== "string") {
+      throw new ApiError(
+        400,
+        "INVALID_COVER_URL",
+        "coverUrl must be a valid absolute URL",
+      );
+    }
+    const trimmedCoverUrl = request.body.coverUrl.trim();
+    if (
+      trimmedCoverUrl.length > 2048 ||
+      !validator.isURL(trimmedCoverUrl, {
         protocols: ["http", "https"],
         require_protocol: true,
-      }))
-  ) {
-    throw new ApiError(
-      400,
-      "INVALID_COVER_URL",
-      "coverUrl must be a valid absolute URL",
-    );
+      })
+    ) {
+      throw new ApiError(
+        400,
+        "INVALID_COVER_URL",
+        "coverUrl must be a valid absolute URL",
+      );
+    }
+    coverUrl = trimmedCoverUrl;
   }
 
-  // The remaining fields (description, releaseDate) are checked by the Game
-  // schema. Titles may repeat; IGDB is what makes an imported game unique.
+  const description = optionalText(
+    request.body.description,
+    "description",
+    8000,
+  );
+  const releaseDate = optionalDate(request.body.releaseDate, "releaseDate");
+
   const game = await Game.create({
     title,
-    platforms: gamePlatforms,
-    genres,
-    description: request.body.description,
-    coverUrl: request.body.coverUrl,
-    releaseDate: request.body.releaseDate,
+    platforms: [...new Set(gamePlatforms)],
+    genres: [...new Set(normalizedGenres)],
+    description,
+    coverUrl,
+    releaseDate,
   });
   response.status(201).json({ game });
 }

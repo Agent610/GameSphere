@@ -18,6 +18,7 @@ process.env.JWT_SECRET = "test-only-secret-that-is-at-least-32-characters";
 // The tests register many accounts in a few seconds, which would otherwise trip
 // the login/register rate limit (see middleware/rateLimiter.js).
 process.env.AUTH_RATE_LIMIT_MAX = "1000";
+process.env.API_RATE_LIMIT_MAX = "10000";
 const { default: app } = await import("../app.js");
 
 const mongoUri = process.env.MONGODB_TEST_URI || "mongodb://127.0.0.1:27017";
@@ -395,4 +396,268 @@ dbTest("the catalog searches, filters, and sorts imported games", async () => {
   });
   assert.equal(unknown.status, 400);
   assert.equal(unknown.body.error.code, "INVALID_PLATFORMS");
+});
+
+dbTest("registration validates email, password length, username, and platform", async () => {
+  const base = {
+    firstName: "Valid",
+    lastName: "User",
+    email: "validcheck@example.com",
+    password: "strong password",
+    platform: "PC",
+  };
+
+  const badEmail = await api("POST", "/api/auth/register", {
+    body: { ...base, email: "not-an-email" },
+  });
+  assert.equal(badEmail.status, 400);
+  assert.equal(badEmail.body.error.code, "INVALID_EMAIL");
+
+  const shortPass = await api("POST", "/api/auth/register", {
+    body: { ...base, password: "short" },
+  });
+  assert.equal(shortPass.status, 400);
+  assert.equal(shortPass.body.error.code, "WEAK_PASSWORD");
+
+  const longPass = await api("POST", "/api/auth/register", {
+    body: { ...base, password: "a".repeat(73) },
+  });
+  assert.equal(longPass.status, 400);
+  assert.equal(longPass.body.error.code, "INVALID_INPUT");
+
+  const badPlatform = await api("POST", "/api/auth/register", {
+    body: { ...base, platform: "Dreamcast" },
+  });
+  assert.equal(badPlatform.status, 400);
+  assert.equal(badPlatform.body.error.code, "INVALID_PLATFORM");
+});
+
+dbTest("GET /api/users searches public profiles without exposing email", async () => {
+  await createAccount({
+    firstName: "Zelda",
+    lastName: "Searcher",
+    username: "zelda.searcher",
+  });
+
+  const res = await api("GET", "/api/users?q=zelda");
+  assert.equal(res.status, 200);
+  assert.ok(res.body.users.length >= 1);
+  assert.equal(res.body.users[0].username, "zelda.searcher");
+  assert.equal(res.body.users[0].email, undefined);
+  assert.equal(res.body.users[0].passwordHash, undefined);
+  assert.ok(res.body.pagination.total >= 1);
+});
+
+dbTest("POST /api/games validates coverUrl, genres, description, and releaseDate", async () => {
+  const { token } = await createAccount();
+
+  const badUrl = await api("POST", "/api/games", {
+    token,
+    body: { title: "XSS Game", coverUrl: "javascript:alert(1)" },
+  });
+  assert.equal(badUrl.status, 400);
+  assert.equal(badUrl.body.error.code, "INVALID_COVER_URL");
+
+  const badDesc = await api("POST", "/api/games", {
+    token,
+    body: { title: "Injection Game", description: { $gt: "" } },
+  });
+  assert.equal(badDesc.status, 400);
+  assert.equal(badDesc.body.error.code, "INVALID_INPUT");
+
+  const badDate = await api("POST", "/api/games", {
+    token,
+    body: { title: "Bad Date Game", releaseDate: "not-a-date" },
+  });
+  assert.equal(badDate.status, 400);
+  assert.equal(badDate.body.error.code, "INVALID_INPUT");
+
+  const blankGenre = await api("POST", "/api/games", {
+    token,
+    body: { title: "Blank Genre", genres: ["  "] },
+  });
+  assert.equal(blankGenre.status, 400);
+  assert.equal(blankGenre.body.error.code, "INVALID_GENRES");
+
+  const deduped = await api("POST", "/api/games", {
+    token,
+    body: {
+      title: "Clean Game",
+      platforms: ["PC", "PC"],
+      genres: ["RPG", " RPG "],
+      coverUrl: " https://example.com/cover.jpg ",
+      releaseDate: "2025-01-15",
+    },
+  });
+  assert.equal(deduped.status, 201);
+  assert.deepEqual(deduped.body.game.platforms, ["PC"]);
+  assert.deepEqual(deduped.body.game.genres, ["RPG"]);
+  assert.equal(deduped.body.game.coverUrl, "https://example.com/cover.jpg");
+});
+
+dbTest("library and wishlist support filtering, clearing fields, and owner-only deletes", async () => {
+  const owner = await createAccount();
+  const stranger = await createAccount();
+  const gameRes = await api("POST", "/api/games", {
+    token: owner.token,
+    body: { title: "Library Deep Test", platforms: ["PC"] },
+  });
+  const gameId = gameRes.body.game._id;
+
+  const badStatus = await api("POST", "/api/me/games", {
+    token: owner.token,
+    body: { gameId, status: "abandoned" },
+  });
+  assert.equal(badStatus.status, 400);
+  assert.equal(badStatus.body.error.code, "INVALID_STATUS");
+
+  const created = await api("POST", "/api/me/games", {
+    token: owner.token,
+    body: {
+      gameId,
+      status: "playing",
+      rating: 8,
+      notes: "Great so far",
+      startedAt: "2026-01-01",
+    },
+  });
+  assert.equal(created.status, 201);
+  const entryId = created.body.entry._id;
+
+  const filtered = await api("GET", "/api/me/games?status=playing", {
+    token: owner.token,
+  });
+  assert.equal(filtered.status, 200);
+  assert.equal(filtered.body.games.length, 1);
+
+  const cleared = await api("PATCH", `/api/me/games/${entryId}`, {
+    token: owner.token,
+    body: { rating: null, notes: null, startedAt: null },
+  });
+  assert.equal(cleared.status, 200);
+  assert.equal(cleared.body.entry.rating, undefined);
+  assert.equal(cleared.body.entry.notes, undefined);
+  assert.equal(cleared.body.entry.startedAt, undefined);
+
+  const strangerDelete = await api("DELETE", `/api/me/games/${entryId}`, {
+    token: stranger.token,
+  });
+  assert.equal(strangerDelete.status, 404);
+
+  const ownerDelete = await api("DELETE", `/api/me/games/${entryId}`, {
+    token: owner.token,
+  });
+  assert.equal(ownerDelete.status, 204);
+
+  const wish = await api("POST", "/api/me/wishlist", {
+    token: owner.token,
+    body: { gameId },
+  });
+  assert.equal(wish.status, 201);
+  const itemId = wish.body.item._id;
+
+  const strangerWishDel = await api("DELETE", `/api/me/wishlist/${itemId}`, {
+    token: stranger.token,
+  });
+  assert.equal(strangerWishDel.status, 404);
+
+  const ownerWishDel = await api("DELETE", `/api/me/wishlist/${itemId}`, {
+    token: owner.token,
+  });
+  assert.equal(ownerWishDel.status, 204);
+});
+
+dbTest("follows and posts full lifecycle (get single, user posts, unfollow, delete)", async () => {
+  const alice = await createAccount();
+  const bob = await createAccount();
+
+  const selfFollow = await api("POST", `/api/users/${alice.user._id}/follow`, {
+    token: alice.token,
+  });
+  assert.equal(selfFollow.status, 400);
+  assert.equal(selfFollow.body.error.code, "INVALID_FOLLOW");
+
+  await api("POST", `/api/users/${bob.user._id}/follow`, {
+    token: alice.token,
+  });
+  const unfollow = await api("DELETE", `/api/users/${bob.user._id}/follow`, {
+    token: alice.token,
+  });
+  assert.equal(unfollow.status, 204);
+
+  const gameRes = await api("POST", "/api/games", {
+    token: alice.token,
+    body: { title: "Post Game", platforms: ["PC"] },
+  });
+  const postRes = await api("POST", "/api/posts", {
+    token: alice.token,
+    body: { content: "Playing now!", gameId: gameRes.body.game._id },
+  });
+  assert.equal(postRes.status, 201);
+  const postId = postRes.body.post._id;
+
+  const single = await api("GET", `/api/posts/${postId}`);
+  assert.equal(single.status, 200);
+  assert.equal(single.body.post.game.title, "Post Game");
+
+  const userPosts = await api("GET", `/api/posts/user/${alice.user._id}`);
+  assert.equal(userPosts.status, 200);
+  assert.equal(userPosts.body.posts.length, 1);
+
+  const clearedGame = await api("PATCH", `/api/posts/${postId}`, {
+    token: alice.token,
+    body: { gameId: null },
+  });
+  assert.equal(clearedGame.status, 200);
+  assert.equal(clearedGame.body.post.game, undefined);
+
+  const strangerDelete = await api("DELETE", `/api/posts/${postId}`, {
+    token: bob.token,
+  });
+  assert.equal(strangerDelete.status, 404);
+
+  const ownerDelete = await api("DELETE", `/api/posts/${postId}`, {
+    token: alice.token,
+  });
+  assert.equal(ownerDelete.status, 204);
+
+  const afterDelete = await api("GET", `/api/posts/${postId}`);
+  assert.equal(afterDelete.status, 404);
+});
+
+dbTest("library auto-populates startedAt and completedAt on status transitions", async () => {
+  const { token } = await createAccount();
+  const gameRes = await api("POST", "/api/games", {
+    token,
+    body: { title: "Auto Timestamp Game", platforms: ["PC"] },
+  });
+  const gameId = gameRes.body.game._id;
+
+  const added = await api("POST", "/api/me/games", {
+    token,
+    body: { gameId, status: "next" },
+  });
+  assert.equal(added.status, 201);
+  assert.equal(added.body.entry.startedAt, undefined);
+  assert.equal(added.body.entry.completedAt, undefined);
+
+  const playing = await api("PATCH", `/api/me/games/${added.body.entry._id}`, {
+    token,
+    body: { status: "playing" },
+  });
+  assert.equal(playing.status, 200);
+  assert.ok(playing.body.entry.startedAt);
+  assert.equal(playing.body.entry.completedAt, undefined);
+
+  const completed = await api(
+    "PATCH",
+    `/api/me/games/${added.body.entry._id}`,
+    {
+      token,
+      body: { status: "completed" },
+    },
+  );
+  assert.equal(completed.status, 200);
+  assert.equal(completed.body.entry.startedAt, playing.body.entry.startedAt);
+  assert.ok(completed.body.entry.completedAt);
 });

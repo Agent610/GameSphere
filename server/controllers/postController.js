@@ -63,6 +63,17 @@ export async function getUserPosts(request, response) {
   );
 }
 
+// GET /api/posts/:postId
+// Responds with { post }.
+export async function getPostById(request, response) {
+  const postId = requireObjectId(request.params.postId, "postId");
+  const post = await populatedPost(Post.findById(postId));
+  if (!post) {
+    throw new ApiError(404, "POST_NOT_FOUND", "Post not found");
+  }
+  response.json({ post });
+}
+
 // POST /api/posts  (requires a token)
 // Body: { content, gameId? }
 // Responds 201 with { post }.

@@ -81,6 +81,7 @@ Settings are read from `server/.env`. That file is ignored by Git, so each devel
 | `CLIENT_ORIGIN`       | No       | `http://localhost:5173` | Browser origins allowed to call the API, comma-separated                |
 | `JWT_EXPIRES_IN`      | No       | `7d`                    | How long a login token lasts (for example `1h` or `7d`)                 |
 | `AUTH_RATE_LIMIT_MAX` | No       | `20`                    | Login/register attempts allowed per IP address every 15 minutes         |
+| `API_RATE_LIMIT_MAX`  | No       | `300`                   | General `/api` requests allowed per IP address every 15 minutes         |
 | `NEWS_FEED_URLS`      | No       | Official platform blogs | RSS feeds read by `GET /api/news`, comma-separated                      |
 | `TRUST_PROXY`         | No       | –                       | Deployment only: number of proxies in front of the app (usually `1`)    |
 | `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET` | For `sync:games` | – | Credentials of a Twitch developer app, used to read IGDB. The API server itself does not need them |
@@ -171,6 +172,7 @@ General rules:
 | `POST`      | `/api/auth/register` | `firstName`, `lastName`, `email`, `password`, `platform`, `username`? | `201` `{ token, user }` |
 | `POST`      | `/api/auth/login`    | `email` (or `name`), `password`                                    | `200` `{ token, user }` |
 | `GET` 🔒    | `/api/auth/me`       | –                                                                  | `200` `{ user }`        |
+| `GET`       | `/api/users`         | Query: `q`, `page`, `limit`                                        | `200` `{ users, pagination }` |
 | `GET`       | `/api/users/:userId` | –                                                                  | `200` `{ user }`        |
 | `PATCH` 🔒  | `/api/users/me`      | Any of `firstName`, `lastName`, `platform`, `username`             | `200` `{ user }`        |
 | `DELETE` 🔒 | `/api/users/me`      | –                                                                  | `204`                   |
@@ -247,12 +249,13 @@ The signed-in user's own games. All routes need a token.
 
 | Method   | Path                     | Body                                                             | Success response  |
 | -------- | ------------------------ | ---------------------------------------------------------------- | ----------------- |
-| `GET`    | `/api/me/games`          | –                                                                | `200` `{ games }` |
-| `POST`   | `/api/me/games`          | `gameId`, and optionally `status`, `rating`, `notes`             | `201` `{ entry }` |
+| `GET`    | `/api/me/games`          | Query: `status` (`next`, `playing`, `completed`)                 | `200` `{ games }` |
+| `POST`   | `/api/me/games`          | `gameId`, and optionally `status`, `rating`, `notes`, `startedAt`, `completedAt` | `201` `{ entry }` |
 | `PATCH`  | `/api/me/games/:entryId` | Any of `status`, `rating`, `notes`, `startedAt`, `completedAt`   | `200` `{ entry }` |
 | `DELETE` | `/api/me/games/:entryId` | –                                                                | `204`             |
 
 - `status` is `next` (the default), `playing`, or `completed`. `rating` is a number from 1 to 10.
+- Changing `status` to `playing` or `completed` automatically sets `startedAt` or `completedAt` if not already set. Send `null` for `rating`, `notes`, `startedAt`, or `completedAt` in a `PATCH` to clear that field.
 - `:entryId` is the `_id` of the library entry, not of the game.
 - Each entry includes the full game under `game`.
 - A game can be in a library once; adding it again returns `409 CONFLICT`. Change its status with `PATCH` instead.
@@ -280,6 +283,7 @@ curl -X POST http://localhost:3000/api/me/games \
 | ----------- | ------------------------- | --------------------------------- | ----------------------------- |
 | `GET` 🔒    | `/api/posts/feed`         | Query: `page`, `limit`            | `200` `{ posts, pagination }` |
 | `GET`       | `/api/posts/user/:userId` | Query: `page`, `limit`            | `200` `{ posts, pagination }` |
+| `GET`       | `/api/posts/:postId`      | –                                 | `200` `{ post }`              |
 | `POST` 🔒   | `/api/posts`              | `content`, and optionally `gameId` | `201` `{ post }`             |
 | `PATCH` 🔒  | `/api/posts/:postId`      | Any of `content`, `gameId`        | `200` `{ post }`              |
 | `DELETE` 🔒 | `/api/posts/:postId`      | –                                 | `204`                         |

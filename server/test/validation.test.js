@@ -1,0 +1,141 @@
+// Unit tests for validation helpers, pagination, and RSS parsing.
+//
+// Run with: npm test
+
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { parseFeed } from "../services/newsService.js";
+import { escapeRegex, getPagination } from "../utils/pagination.js";
+import {
+  optionalDate,
+  optionalRating,
+  optionalText,
+  requireObjectId,
+  requireText,
+  USERNAME_PATTERN,
+} from "../utils/requestValidation.js";
+
+test("requireObjectId accepts 24-char hex strings and rejects non-strings or invalid ids", () => {
+  const validId = "507f1f77bcf86cd799439011";
+  assert.equal(requireObjectId(validId, "userId"), validId);
+
+  for (const bad of ["not-an-id", "", null, undefined, 123456, { $ne: "" }]) {
+    assert.throws(() => requireObjectId(bad, "userId"), { code: "INVALID_ID" });
+  }
+});
+
+test("requireText trims strings and rejects missing, blank, non-string, or oversized values", () => {
+  assert.equal(requireText("  Halo 3  ", "title", 20), "Halo 3");
+
+  assert.throws(() => requireText(undefined, "title", 20), {
+    code: "INVALID_INPUT",
+  });
+  assert.throws(() => requireText({ $gt: "" }, "title", 20), {
+    code: "INVALID_INPUT",
+  });
+  assert.throws(() => requireText("   ", "title", 20), {
+    code: "INVALID_INPUT",
+  });
+  assert.throws(() => requireText("x".repeat(21), "title", 20), {
+    code: "INVALID_INPUT",
+  });
+});
+
+test("optionalText handles undefined, allowNull, and validation", () => {
+  assert.equal(optionalText(undefined, "notes", 100), undefined);
+  assert.equal(
+    optionalText(null, "notes", 100, { allowNull: true }),
+    null,
+  );
+  assert.throws(() => optionalText(null, "notes", 100), {
+    code: "INVALID_INPUT",
+  });
+  assert.equal(optionalText("  Great game  ", "notes", 100), "Great game");
+});
+
+test("optionalDate validates dates and rejects objects or invalid strings", () => {
+  assert.equal(optionalDate(undefined, "releaseDate"), undefined);
+  assert.equal(
+    optionalDate(null, "releaseDate", { allowNull: true }),
+    null,
+  );
+
+  const parsed = optionalDate("2025-05-01T00:00:00Z", "releaseDate");
+  assert.ok(parsed instanceof Date);
+  assert.equal(parsed.toISOString(), "2025-05-01T00:00:00.000Z");
+
+  for (const bad of ["not-a-date", "   ", 12345, { $gt: "" }, null]) {
+    assert.throws(() => optionalDate(bad, "releaseDate"), {
+      code: "INVALID_INPUT",
+    });
+  }
+});
+
+test("optionalRating validates numbers between 1 and 10", () => {
+  assert.equal(optionalRating(undefined), undefined);
+  assert.equal(optionalRating(null, "rating", { allowNull: true }), null);
+  assert.equal(optionalRating(8.5), 8.5);
+
+  for (const bad of [0, 11, -1, NaN, Infinity, "8", { $gt: 1 }, null]) {
+    assert.throws(() => optionalRating(bad), { code: "INVALID_INPUT" });
+  }
+});
+
+test("USERNAME_PATTERN enforces lowercase 3-32 char handles", () => {
+  assert.ok(USERNAME_PATTERN.test("alex.player_1-2"));
+  assert.ok(!USERNAME_PATTERN.test("ab"));
+  assert.ok(!USERNAME_PATTERN.test(".alex"));
+  assert.ok(!USERNAME_PATTERN.test("Alex"));
+  assert.ok(!USERNAME_PATTERN.test("has spaces"));
+});
+
+test("getPagination clamps limit and defaults invalid values", () => {
+  assert.deepEqual(getPagination({}), { page: 1, limit: 20, skip: 0 });
+  assert.deepEqual(getPagination({ page: "3", limit: "10" }), {
+    page: 3,
+    limit: 10,
+    skip: 20,
+  });
+  assert.deepEqual(getPagination({ page: "-2", limit: "500" }), {
+    page: 1,
+    limit: 100,
+    skip: 0,
+  });
+  assert.deepEqual(getPagination({ page: "abc", limit: "0" }), {
+    page: 1,
+    limit: 20,
+    skip: 0,
+  });
+});
+
+test("escapeRegex escapes special regex characters", () => {
+  assert.equal(escapeRegex("C++ (2026)?"), "C\\+\\+ \\(2026\\)\\?");
+});
+
+test("parseFeed handles single items, strips WordPress footers, and throws on non-RSS", () => {
+  assert.throws(() => parseFeed("<feed><title>Atom</title></feed>"), {
+    message: "Not an RSS feed",
+  });
+
+  const singleItemRss = `<?xml version="1.0" encoding="UTF-8"?>
+    <rss version="2.0"><channel>
+      <title>Single Blog</title>
+      <item>
+        <title>Patch Notes</title>
+        <link>https://example.com/patch</link>
+        <description><![CDATA[<p>Big update!</p><p>The post Patch Notes appeared first on Single Blog.</p>]]></description>
+        <content:encoded><![CDATA[<img src="https://example.com/inline.png" />]]></content:encoded>
+      </item>
+    </channel></rss>`;
+
+  const items = parseFeed(singleItemRss);
+  assert.equal(items.length, 1);
+  assert.deepEqual(items[0], {
+    title: "Patch Notes",
+    url: "https://example.com/patch",
+    summary: "Big update!",
+    imageUrl: "https://example.com/inline.png",
+    publishedAt: undefined,
+    source: "Single Blog",
+  });
+});

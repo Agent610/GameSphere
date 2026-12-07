@@ -8,6 +8,7 @@ import { Follow } from "../models/Follow.js";
 import { Post } from "../models/Post.js";
 import { ApiError } from "../utils/ApiError.js";
 import { PLATFORMS, PUBLIC_USER_FIELDS } from "../utils/constants.js";
+import { escapeRegex, getPagination } from "../utils/pagination.js";
 import {
   requireObjectId,
   requireText,
@@ -16,6 +17,43 @@ import {
 
 // What anyone may see on a profile page. Email is deliberately not included.
 const profileFields = `${PUBLIC_USER_FIELDS} createdAt`;
+
+// GET /api/users?q=&page=&limit=
+// Search or browse public user profiles. Responds with { users, pagination }.
+export async function listUsers(request, response) {
+  const { page, limit, skip } = getPagination(request.query);
+  let q;
+  if (request.query.q !== undefined) {
+    if (typeof request.query.q !== "string") {
+      throw new ApiError(400, "INVALID_INPUT", "q must be sent once");
+    }
+    q = request.query.q.trim() || undefined;
+    if (q && q.length > 64) {
+      throw new ApiError(400, "INVALID_INPUT", "q is too long");
+    }
+  }
+
+  const filter = {};
+  if (q) {
+    const pattern = { $regex: escapeRegex(q), $options: "i" };
+    filter.$or = [
+      { username: pattern },
+      { firstName: pattern },
+      { lastName: pattern },
+    ];
+  }
+
+  const [users, total] = await Promise.all([
+    User.find(filter)
+      .select(PUBLIC_USER_FIELDS)
+      .sort({ username: 1, _id: 1 })
+      .skip(skip)
+      .limit(limit),
+    User.countDocuments(filter),
+  ]);
+
+  response.json({ users, pagination: { page, limit, total } });
+}
 
 // GET /api/users/:userId
 // Responds with { user }.

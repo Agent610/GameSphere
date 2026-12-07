@@ -5,6 +5,7 @@ import {
   createPost,
   deletePost,
   getFeed,
+  getPostById,
   getUserPosts,
   updatePost,
 } from "../controllers/postController.js";
@@ -17,6 +18,7 @@ router.get("/feed", authMiddleware, getFeed);
 
 // Anyone can read a user's posts, e.g. on their profile page.
 router.get("/user/:userId", getUserPosts);
+router.get("/:postId", getPostById);
 
 // Writing requires a token. Editing and deleting are further limited to the
 // post's author inside the controller.

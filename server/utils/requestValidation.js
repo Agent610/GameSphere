@@ -43,3 +43,68 @@ export function requireText(value, field, maxLength) {
 
   return text;
 }
+
+// Validates an optional text field. When `allowNull` is true, `null` is
+// returned as `null` so PATCH endpoints can clear optional fields.
+export function optionalText(
+  value,
+  field,
+  maxLength,
+  { allowNull = false } = {},
+) {
+  if (value === undefined) {
+    return undefined;
+  }
+  if (allowNull && value === null) {
+    return null;
+  }
+  return requireText(value, field, maxLength);
+}
+
+// Validates an optional date (ISO string or Date instance).
+export function optionalDate(value, field, { allowNull = false } = {}) {
+  if (value === undefined) {
+    return undefined;
+  }
+  if (allowNull && value === null) {
+    return null;
+  }
+  if (typeof value !== "string" && !(value instanceof Date)) {
+    throw new ApiError(400, "INVALID_INPUT", `${field} must be a valid date`);
+  }
+  if (typeof value === "string" && !value.trim()) {
+    throw new ApiError(400, "INVALID_INPUT", `${field} must be a valid date`);
+  }
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) {
+    throw new ApiError(400, "INVALID_INPUT", `${field} must be a valid date`);
+  }
+  return parsed;
+}
+
+// Validates an optional library rating (number from 1 to 10).
+export function optionalRating(
+  value,
+  field = "rating",
+  { allowNull = false } = {},
+) {
+  if (value === undefined) {
+    return undefined;
+  }
+  if (allowNull && value === null) {
+    return null;
+  }
+  if (
+    typeof value !== "number" ||
+    !Number.isFinite(value) ||
+    value < 1 ||
+    value > 10
+  ) {
+    throw new ApiError(
+      400,
+      "INVALID_INPUT",
+      `${field} must be a number between 1 and 10`,
+    );
+  }
+  return value;
+}

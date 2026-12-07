@@ -12,6 +12,7 @@
     "dev": "nodemon server.js",
     "seed": "node scripts/seedGames.js",
     "sync:games": "node scripts/syncIgdbGames.js",
+    "check": "node --check server.js app.js",
     "test": "node --test"
   },
   "keywords": [],

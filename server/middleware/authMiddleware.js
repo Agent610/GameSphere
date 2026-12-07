@@ -19,11 +19,12 @@ import { ApiError } from "../utils/ApiError.js";
 export default async function authMiddleware(request, response, next) {
   // Expect exactly "Bearer <token>".
   const authorization = request.get("authorization") || "";
-  const [scheme, token] = authorization.split(" ");
+  const match = /^Bearer\s+(\S+)$/.exec(authorization.trim());
 
-  if (scheme !== "Bearer" || !token) {
+  if (!match) {
     return next(new ApiError(401, "UNAUTHENTICATED", "Bearer token required"));
   }
+  const token = match[1];
 
   // `jwt.verify` checks the signature (the token was issued by this server and
   // has not been altered) and the expiry date. It throws if either check fails.

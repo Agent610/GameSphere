@@ -35,8 +35,13 @@ export default function errorMiddleware(error, request, response, next) {
   } else if (error instanceof mongoose.Error.CastError) {
     // A value could not be converted to the type the schema expects.
     status = 400;
-    code = "INVALID_ID";
-    message = "The provided identifier is invalid";
+    if (error.kind === "ObjectId" || error.path === "_id") {
+      code = "INVALID_ID";
+      message = "The provided identifier is invalid";
+    } else {
+      code = "VALIDATION_FAILED";
+      message = "Request data is invalid";
+    }
   } else if (error.code === 11000) {
     // MongoDB's "duplicate key" error: a unique index rejected the write, e.g.
     // the same game added to a wishlist twice.

@@ -127,3 +127,31 @@ File: `src/components/NewsPanel/` (empty).
 
 - [ 29 AA] Run `npm run build` and confirm it finishes without errors.
 - [30 DB] Tell the backend pair the URL the client will be deployed at. We have to add it to the API's allowed origins, or the browser will block its requests.
+
+## Extra features & polish (Round 2)
+
+### 12. Discovery, Search, and Game Details
+
+- [31] **User search / "Find Gamers" page** (`/users` or a search bar in the Header): call `GET /api/users?q=<query>&page=1&limit=20` so users can discover and follow other players instead of only clicking names in the feed. Link each result to `/users/:userId`.
+- [32] **Genre filter & sort controls on GameList:** load genre options from `GET /api/games/genres` into a dropdown (`?genre=`) and add a sort selector (`?sort=popular`, `newest`, `title`) alongside the existing search and platform filters.
+- [33] **Game detail page or modal** (`/games/:gameId`): clicking a `GameCard` opens a detail view loaded from `GET /api/games/:gameId`, showing the full `description`, `releaseDate`, `totalRating`, `totalRatingCount`, `igdbUrl` link, and library/wishlist actions.
+- [34] **"Add a game" modal/form on `/games`:** let signed-in users submit a missing game to the catalog via `POST /api/games` (`title`, `platforms`, `genres`, `description`, `coverUrl`, `releaseDate`) and handle `INVALID_COVER_URL` / `INVALID_PLATFORMS` errors inline.
+
+### 13. Library & Profile Enhancements
+
+- [35] **Library ratings and notes:** on `Profile`, let users rate (`1`–`10`) and write personal `notes` on any library entry via `PATCH /api/me/games/:entryId`, with a clear button that sends `null` (`{ rating: null }` / `{ notes: null }`).
+- [36] **Library timestamps & stats:** display `startedAt` and `completedAt` on library cards (automatically set when status changes to `playing` or `completed`), plus a summary bar showing counts for Completed, Playing, and Next to Play.
+- [37] **Followers / Following lists on Profile & UserProfile:** show follower and following counts on profile pages and open a modal/drawer listing `GET /api/users/:userId/followers` and `GET /api/users/:userId/following` with links to each user's `/users/:userId` page.
+- [38] **Sync updated profile in App state:** when `PATCH /api/users/me` succeeds in `Profile.jsx`, update the top-level `user` state in `App.jsx` (instead of using `alert()`) so the Header and Profile immediately reflect the new name/username/platform.
+
+### 14. Social & Account Management
+
+- [39] **Single post view** (`/posts/:postId`): add a route that loads `GET /api/posts/:postId` so posts can be linked/shared directly, with graceful `404` handling if a post was deleted.
+- [40] **Link a game when creating or editing a post:** in `Feed`, add an optional game picker (searching `GET /api/games?q=...`) to `POST /api/posts` and `PATCH /api/posts/:postId`, plus a "Remove game" option (`{ gameId: null }`).
+- [41] **Delete account flow:** in `Profile` settings, add a "Delete Account" button with a confirmation modal that calls `DELETE /api/users/me`, clears `localStorage`, resets `user` state, and redirects to `/login`.
+
+### 15. UX Polish & Accessibility
+
+- [42] **Replace `alert()` calls with inline UI feedback:** replace browser `alert()` dialogs in `Profile.jsx` (and any other components) with styled success/error banners or toast notifications.
+- [43] **404 Not Found page:** add a catch-all `*` route in React Router so unknown URLs show a clean "Page not found" screen with a link back to `/`.
+- [44] **Keyboard & screen-reader accessibility pass:** ensure all modals/dropdowns can be closed with `Escape`, icon-only buttons have `aria-label`, images have descriptive `alt` text, and form errors are announced cleanly.

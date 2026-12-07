@@ -27,6 +27,10 @@ const MAX_PASSWORD_LENGTH = 72;
 // anyone trying to guess passwords from a stolen database. 12 takes roughly a
 // quarter of a second.
 const BCRYPT_COST = 12;
+// Pre-computed hash used when login receives an unknown email, so bcrypt still
+// runs and response time does not reveal whether an account exists.
+const DUMMY_PASSWORD_HASH =
+  "$2b$12$C6UzMDM.H6dfI/f/IKcEeO6dG3m3sM6xB0X8Q5z0mU5N5eW2n9G6m";
 
 // Reads a password from the request without altering it. Unlike other text
 // fields it is not trimmed: spaces are legitimate password characters.
@@ -183,9 +187,12 @@ export async function login(request, response) {
   // passwordHash is hidden by default (see the User model), so ask for it here.
   const user = await User.findOne({ email }).select("+passwordHash");
 
-  // The same error is returned whether the email is unknown or the password is
-  // wrong. Separate messages would let someone test which emails have accounts.
-  if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
+  // Always run bcrypt.compare so timing does not reveal whether the email exists.
+  const passwordMatches = await bcrypt.compare(
+    password,
+    user?.passwordHash || DUMMY_PASSWORD_HASH,
+  );
+  if (!user || !passwordMatches) {
     throw new ApiError(
       401,
       "INVALID_CREDENTIALS",

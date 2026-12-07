@@ -16,6 +16,7 @@ import wishlistRoutes from "./routes/wishlistRoutes.js";
 import userGameRoutes from "./routes/userGameRoutes.js";
 import userRoutes from "./routes/userRoutes.js";
 import errorMiddleware from "./middleware/errorMiddleware.js";
+import { apiRateLimiter } from "./middleware/rateLimiter.js";
 
 const app = express();
 
@@ -95,6 +96,7 @@ app.get("/api/health", (request, response) => {
 
 // Each router lives in routes/ and maps URLs to functions in controllers/.
 // Routes under /api/me/... always act on the signed-in user's own data.
+app.use("/api", apiRateLimiter);
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/games", gameRoutes);

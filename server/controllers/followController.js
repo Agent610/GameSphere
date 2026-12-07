@@ -26,7 +26,9 @@ async function listConnections(request, response, direction) {
     .sort({ createdAt: -1 })
     // Replace the stored user id with that user's public profile fields.
     .populate(field, PUBLIC_USER_FIELDS);
-  response.json({ users: connections.map((connection) => connection[field]) });
+  response.json({
+    users: connections.map((connection) => connection[field]).filter(Boolean),
+  });
 }
 
 // GET /api/users/:userId/followers

@@ -4,6 +4,7 @@ import express from "express";
 import {
   deleteAccount,
   getUserById,
+  listUsers,
   updateProfile,
 } from "../controllers/userController.js";
 import authMiddleware from "../middleware/authMiddleware.js";
@@ -15,6 +16,9 @@ import {
 } from "../controllers/followController.js";
 
 const router = express.Router();
+
+// Browse/search public user profiles.
+router.get("/", listUsers);
 
 // The signed-in user's own account. "me" stands in for their id, which is read
 // from the token rather than the URL.

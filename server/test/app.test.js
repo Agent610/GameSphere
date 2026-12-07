@@ -165,3 +165,69 @@ test("news endpoint converts RSS feeds into articles, newest first", async () =>
     await new Promise((resolve) => blog.close(resolve));
   }
 });
+
+test("non-object and malformed JSON bodies are rejected with 400", async () => {
+  const arrayBody = await fetch(`${baseUrl}/api/auth/login`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify([1, 2, 3]),
+  });
+  assert.equal(arrayBody.status, 400);
+  assert.equal((await arrayBody.json()).error.code, "INVALID_INPUT");
+
+  const malformed = await fetch(`${baseUrl}/api/auth/login`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: "{not json",
+  });
+  assert.equal(malformed.status, 400);
+  assert.equal((await malformed.json()).error.code, "VALIDATION_FAILED");
+});
+
+test("malformed Authorization headers are rejected with 401", async () => {
+  for (const header of [
+    "Basic abc",
+    "Bearer",
+    "Bearer   ",
+    "Bearer tok extra",
+  ]) {
+    const response = await fetch(`${baseUrl}/api/auth/me`, {
+      headers: { authorization: header },
+    });
+    assert.equal(response.status, 401);
+    assert.equal((await response.json()).error.code, "UNAUTHENTICATED");
+  }
+});
+
+test("protected routes require authentication before database access", async () => {
+  for (const [method, path] of [
+    ["GET", "/api/me/games"],
+    ["GET", "/api/me/wishlist"],
+    ["GET", "/api/posts/feed"],
+    ["POST", "/api/games"],
+  ]) {
+    const response = await fetch(`${baseUrl}${path}`, { method });
+    assert.equal(response.status, 401);
+    assert.equal((await response.json()).error.code, "UNAUTHENTICATED");
+  }
+});
+
+test("news endpoint rejects blank-only and insecure external feed lists", async () => {
+  await withNewsFeeds(" , , ", async () => {
+    const response = await fetch(`${baseUrl}/api/news`);
+    assert.equal(response.status, 503);
+    assert.equal(
+      (await response.json()).error.code,
+      "NEWS_PROVIDER_NOT_CONFIGURED",
+    );
+  });
+
+  await withNewsFeeds("http://example.com/feed.xml", async () => {
+    const response = await fetch(`${baseUrl}/api/news`);
+    assert.equal(response.status, 503);
+    assert.equal(
+      (await response.json()).error.code,
+      "NEWS_PROVIDER_NOT_CONFIGURED",
+    );
+  });
+});
