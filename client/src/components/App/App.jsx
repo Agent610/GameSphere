@@ -8,6 +8,7 @@ import AuthenticatedLayout from "../AuthenticatedLayout/AuthenticatedLayout.jsx"
 import Profile from "../Profile/Profile.jsx";
 //import GameList from "../GameList/GameList.jsx";
 import UserProfile from "../UserProfile/UserProfile.jsx";
+import NewsPanel from "../NewsPanel/NewsPanel.jsx";
 
 function App() {
   const [message, setMessage] = useState("");
@@ -112,6 +113,7 @@ function App() {
         </p>
       )}
       <Routes>
+        <Route path="/news" element={<NewsPanel />} />
         <Route
           path="/login"
           element={

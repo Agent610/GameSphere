@@ -92,7 +92,7 @@ File: `src/components/Profile/` (empty).
 
 <!-- - [13 DB] **Edit profile:** a form that sends any of `firstName`, `lastName`, `platform`, `username` to `PATCH /api/users/me`. -->
 
-- [14 DB] **Other people's profiles** (`/users/:userId`): load `GET /api/users/:userId` and their posts from `GET /api/posts/user/:userId`. Add a Follow button (`POST /api/users/:userId/follow`) that becomes Unfollow (`DELETE` on the same path). To know which to show, check whether the user appears in `GET /api/users/<your id>/following`.
+<!-- - [14 DB] **Other people's profiles** (`/users/:userId`): load `GET /api/users/:userId` and their posts from `GET /api/posts/user/:userId`. Add a Follow button (`POST /api/users/:userId/follow`) that becomes Unfollow (`DELETE` on the same path). To know which to show, check whether the user appears in `GET /api/users/<your id>/following`. -->
 
 ### 8. Feed
 
@@ -108,7 +108,8 @@ File: `src/components/Feed/` (empty).
 
 File: `src/components/NewsPanel/` (empty).
 
-- [20 DB] Load `GET /api/news`. It needs no token, so it works for signed-out visitors too.
+<!-- - [20 DB] Load `GET /api/news`. It needs no token, so it works for signed-out visitors too. -->
+
 - [21 DB] Each item in `items` has `title`, `url`, and `source` (PlayStation Blog, Xbox Wire, or Steam). `summary`, `imageUrl`, and `publishedAt` are present on most items but not all, so handle them being missing.
 - [22 DB] Show each as a link that opens in a new tab (`target="_blank" rel="noreferrer"`).
 - [23 DB] Place the panel beside the feed on wide screens and below it on phones.
