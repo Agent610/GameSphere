@@ -34,12 +34,12 @@ const DUMMY_PASSWORD_HASH =
 
 // Reads a password from the request without altering it. Unlike other text
 // fields it is not trimmed: spaces are legitimate password characters.
-function requirePassword(value) {
+function requirePassword(value, field = "password") {
   if (typeof value !== "string" || !value) {
-    throw new ApiError(400, "INVALID_INPUT", "password is required");
+    throw new ApiError(400, "INVALID_INPUT", `${field} is required`);
   }
   if (Buffer.byteLength(value) > MAX_PASSWORD_LENGTH) {
-    throw new ApiError(400, "INVALID_INPUT", "password is too long");
+    throw new ApiError(400, "INVALID_INPUT", `${field} is too long`);
   }
 
   return value;
@@ -214,4 +214,41 @@ export async function getCurrentUser(request, response) {
   }
 
   response.json({ user: publicUser(user) });
+}
+
+// PATCH /api/auth/password  (requires a token)
+// Body: { currentPassword, newPassword }
+// Responds 204.
+export async function changePassword(request, response) {
+  const currentPassword = requirePassword(
+    request.body.currentPassword,
+    "currentPassword",
+  );
+  const newPassword = requirePassword(request.body.newPassword, "newPassword");
+
+  if (newPassword.length < MIN_PASSWORD_LENGTH) {
+    throw new ApiError(
+      400,
+      "WEAK_PASSWORD",
+      `Password must be at least ${MIN_PASSWORD_LENGTH} characters`,
+    );
+  }
+
+  const user = await User.findById(request.user.id).select("+passwordHash");
+  if (!user) {
+    throw new ApiError(404, "USER_NOT_FOUND", "User not found");
+  }
+
+  const matches = await bcrypt.compare(currentPassword, user.passwordHash);
+  if (!matches) {
+    throw new ApiError(
+      401,
+      "INVALID_CREDENTIALS",
+      "Current password is incorrect",
+    );
+  }
+
+  user.passwordHash = await bcrypt.hash(newPassword, BCRYPT_COST);
+  await user.save();
+  response.status(204).end();
 }

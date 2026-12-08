@@ -172,8 +172,11 @@ General rules:
 | `POST`      | `/api/auth/register` | `firstName`, `lastName`, `email`, `password`, `platform`, `username`? | `201` `{ token, user }` |
 | `POST`      | `/api/auth/login`    | `email` (or `name`), `password`                                    | `200` `{ token, user }` |
 | `GET` 🔒    | `/api/auth/me`       | –                                                                  | `200` `{ user }`        |
+| `PATCH` 🔒  | `/api/auth/password` | `currentPassword`, `newPassword`                                   | `204`                   |
 | `GET`       | `/api/users`         | Query: `q`, `page`, `limit`                                        | `200` `{ users, pagination }` |
 | `GET`       | `/api/users/:userId` | –                                                                  | `200` `{ user }`        |
+| `GET`       | `/api/users/:userId/games` | Query: `status` (`next`, `playing`, `completed`)             | `200` `{ games }`       |
+| `GET`       | `/api/users/:userId/stats` | –                                                            | `200` `{ stats }`       |
 | `PATCH` 🔒  | `/api/users/me`      | Any of `firstName`, `lastName`, `platform`, `username`             | `200` `{ user }`        |
 | `DELETE` 🔒 | `/api/users/me`      | –                                                                  | `204`                   |
 
@@ -229,8 +232,9 @@ Following someone you already follow, or unfollowing someone you do not follow, 
 | Method    | Path                 | Body / query                                                                  | Success response                 |
 | --------- | -------------------- | ----------------------------------------------------------------------------- | -------------------------------- |
 | `GET`     | `/api/games`         | Query: `q`, `platform`, `genre`, `sort`, `page`, `limit`                      | `200` `{ games, pagination }`    |
-| `GET`     | `/api/games/genres`  | –                                                                             | `200` `{ genres }`               |
-| `GET`     | `/api/games/:gameId` | –                                                                             | `200` `{ game }`                 |
+| `GET`     | `/api/games/genres`          | –                                                                             | `200` `{ genres }`               |
+| `GET`     | `/api/games/:gameId/reviews` | Query: `page`, `limit`                                                        | `200` `{ reviews, summary, pagination }` |
+| `GET`     | `/api/games/:gameId`         | –                                                                             | `200` `{ game }`                 |
 | `POST` 🔒 | `/api/games`         | `title`, and optionally `platforms`, `genres`, `description`, `coverUrl`, `releaseDate` | `201` `{ game }`       |
 
 The catalog is imported from [IGDB](https://www.igdb.com/) with `npm run sync:games`: about 313,000 games, without mobile-only titles and DLC.
@@ -271,9 +275,12 @@ curl -X POST http://localhost:3000/api/me/games \
 
 | Method   | Path                       | Body     | Success response  |
 | -------- | -------------------------- | -------- | ----------------- |
-| `GET`    | `/api/me/wishlist`         | –        | `200` `{ items }` |
-| `POST`   | `/api/me/wishlist`         | `gameId` | `201` `{ item }`  |
-| `DELETE` | `/api/me/wishlist/:itemId` | –        | `204`             |
+| `GET`    | `/api/me/wishlist`                       | –                              | `200` `{ items }` |
+| `POST`   | `/api/me/wishlist`                       | `gameId`                       | `201` `{ item }`  |
+| `POST`   | `/api/me/wishlist/:itemId/move-to-library` | Optional `status`            | `201` `{ entry }` |
+| `DELETE` | `/api/me/wishlist/:itemId`               | –                              | `204`             |
+
+Also available: `GET /api/me/recommendations?limit=` 🔒 returns `{ games }` tailored to the user's preferred platform and library genres.
 
 `:itemId` is the `_id` of the wishlist item, not of the game. Adding the same game twice returns `409 CONFLICT`.
 
@@ -282,11 +289,17 @@ curl -X POST http://localhost:3000/api/me/games \
 | Method      | Path                      | Body / query                      | Success response              |
 | ----------- | ------------------------- | --------------------------------- | ----------------------------- |
 | `GET` 🔒    | `/api/posts/feed`         | Query: `page`, `limit`            | `200` `{ posts, pagination }` |
+| `GET`       | `/api/posts/discover`     | Query: `page`, `limit`            | `200` `{ posts, pagination }` |
 | `GET`       | `/api/posts/user/:userId` | Query: `page`, `limit`            | `200` `{ posts, pagination }` |
 | `GET`       | `/api/posts/:postId`      | –                                 | `200` `{ post }`              |
 | `POST` 🔒   | `/api/posts`              | `content`, and optionally `gameId` | `201` `{ post }`             |
 | `PATCH` 🔒  | `/api/posts/:postId`      | Any of `content`, `gameId`        | `200` `{ post }`              |
 | `DELETE` 🔒 | `/api/posts/:postId`      | –                                 | `204`                         |
+| `POST` 🔒   | `/api/posts/:postId/like` | –                                 | `204`                         |
+| `DELETE` 🔒 | `/api/posts/:postId/like` | –                                 | `204`                         |
+| `GET`       | `/api/posts/:postId/comments` | Query: `page`, `limit`        | `200` `{ comments, pagination }` |
+| `POST` 🔒   | `/api/posts/:postId/comments` | `content`                     | `201` `{ comment }`           |
+| `DELETE` 🔒 | `/api/posts/:postId/comments/:commentId` | –                  | `204`                         |
 
 - The feed contains your own posts and posts by people you follow, newest first.
 - `content` is 1 to 2000 characters. `gameId` links the post to a catalog game; send `"gameId": null` in a `PATCH` to remove the link.

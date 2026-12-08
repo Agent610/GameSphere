@@ -15,6 +15,8 @@ import postRoutes from "./routes/postRoutes.js";
 import wishlistRoutes from "./routes/wishlistRoutes.js";
 import userGameRoutes from "./routes/userGameRoutes.js";
 import userRoutes from "./routes/userRoutes.js";
+import { getRecommendations } from "./controllers/userGameController.js";
+import authMiddleware from "./middleware/authMiddleware.js";
 import errorMiddleware from "./middleware/errorMiddleware.js";
 import { apiRateLimiter } from "./middleware/rateLimiter.js";
 
@@ -102,6 +104,7 @@ app.use("/api/users", userRoutes);
 app.use("/api/games", gameRoutes);
 app.use("/api/me/games", userGameRoutes);
 app.use("/api/me/wishlist", wishlistRoutes);
+app.get("/api/me/recommendations", authMiddleware, getRecommendations);
 app.use("/api/posts", postRoutes);
 app.use("/api/news", newsRoutes);
 

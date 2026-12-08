@@ -6,6 +6,7 @@
 
 import express from "express";
 import {
+  changePassword,
   getCurrentUser,
   login,
   register,
@@ -21,5 +22,6 @@ router.post("/login", authRateLimiter, login);
 
 // Requires a token: returns the account the token belongs to.
 router.get("/me", authMiddleware, getCurrentUser);
+router.patch("/password", authMiddleware, changePassword);
 
 export default router;

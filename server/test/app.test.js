@@ -231,3 +231,19 @@ test("news endpoint rejects blank-only and insecure external feed lists", async 
     );
   });
 });
+
+test("security headers and CORS allow configured origins and omit disallowed ones", async () => {
+  const allowed = await fetch(`${baseUrl}/api/health`, {
+    headers: { origin: "http://localhost:5173" },
+  });
+  assert.equal(
+    allowed.headers.get("access-control-allow-origin"),
+    "http://localhost:5173",
+  );
+  assert.equal(allowed.headers.get("x-content-type-options"), "nosniff");
+
+  const blocked = await fetch(`${baseUrl}/api/health`, {
+    headers: { origin: "https://evil.example.com" },
+  });
+  assert.equal(blocked.headers.get("access-control-allow-origin"), null);
+});

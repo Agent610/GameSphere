@@ -1,13 +1,20 @@
 // Public profiles, plus editing and deleting your own account.
 // (Signing up and logging in are in authController.js.)
 
+import mongoose from "mongoose";
+import { Comment } from "../models/Comment.js";
 import { User } from "../models/User.js";
 import { UserGame } from "../models/UserGame.js";
 import { WishlistItem } from "../models/WishlistItem.js";
 import { Follow } from "../models/Follow.js";
 import { Post } from "../models/Post.js";
+import { PostLike } from "../models/PostLike.js";
 import { ApiError } from "../utils/ApiError.js";
-import { PLATFORMS, PUBLIC_USER_FIELDS } from "../utils/constants.js";
+import {
+  LIBRARY_STATUSES,
+  PLATFORMS,
+  PUBLIC_USER_FIELDS,
+} from "../utils/constants.js";
 import { escapeRegex, getPagination } from "../utils/pagination.js";
 import {
   requireObjectId,
@@ -129,6 +136,7 @@ export async function updateProfile(request, response) {
 // Responds 204 (success, nothing to return).
 export async function deleteAccount(request, response) {
   const userId = request.user.id;
+  const userPostIds = await Post.find({ author: userId }).distinct("_id");
 
   // MongoDB does not delete related documents for us, so remove everything that
   // belongs to this user first. Otherwise their posts would stay in other
@@ -138,10 +146,110 @@ export async function deleteAccount(request, response) {
     WishlistItem.deleteMany({ user: userId }),
     // Both directions: people they follow, and people following them.
     Follow.deleteMany({ $or: [{ follower: userId }, { following: userId }] }),
+    PostLike.deleteMany({
+      $or: [{ user: userId }, { post: { $in: userPostIds } }],
+    }),
+    Comment.deleteMany({
+      $or: [{ author: userId }, { post: { $in: userPostIds } }],
+    }),
     Post.deleteMany({ author: userId }),
   ]);
   // The account goes last, so if a step above fails the user can still sign in
   // and try again.
   await User.findByIdAndDelete(userId);
   response.status(204).end();
+}
+
+// GET /api/users/:userId/games?status=
+// Public read-only view of another user's game library.
+export async function getUserGames(request, response) {
+  const userId = requireObjectId(request.params.userId, "userId");
+  if (!(await User.exists({ _id: userId }))) {
+    throw new ApiError(404, "USER_NOT_FOUND", "User not found");
+  }
+
+  const filter = { user: userId };
+  if (request.query.status !== undefined) {
+    if (typeof request.query.status !== "string") {
+      throw new ApiError(400, "INVALID_INPUT", "status must be sent once");
+    }
+    const status = request.query.status.trim();
+    if (status) {
+      if (!LIBRARY_STATUSES.includes(status)) {
+        throw new ApiError(
+          400,
+          "INVALID_STATUS",
+          `status must be one of: ${LIBRARY_STATUSES.join(", ")}`,
+        );
+      }
+      filter.status = status;
+    }
+  }
+
+  const games = await UserGame.find(filter)
+    .populate("game", "title coverUrl platforms genres")
+    .sort({ updatedAt: -1 });
+  response.json({ games });
+}
+
+// GET /api/users/:userId/stats
+// Public summary stats for a user profile.
+export async function getUserStats(request, response) {
+  const userId = requireObjectId(request.params.userId, "userId");
+  if (!(await User.exists({ _id: userId }))) {
+    throw new ApiError(404, "USER_NOT_FOUND", "User not found");
+  }
+
+  const userObjectId = new mongoose.Types.ObjectId(userId);
+  const [libraryAgg, wishlistCount, followersCount, followingCount, postsCount] =
+    await Promise.all([
+      UserGame.aggregate([
+        { $match: { user: userObjectId } },
+        {
+          $group: {
+            _id: "$status",
+            count: { $sum: 1 },
+            ratedCount: {
+              $sum: { $cond: [{ $isNumber: "$rating" }, 1, 0] },
+            },
+            ratingSum: {
+              $sum: { $cond: [{ $isNumber: "$rating" }, "$rating", 0] },
+            },
+          },
+        },
+      ]),
+      WishlistItem.countDocuments({ user: userId }),
+      Follow.countDocuments({ following: userId }),
+      Follow.countDocuments({ follower: userId }),
+      Post.countDocuments({ author: userId }),
+    ]);
+
+  const statusCounts = { next: 0, playing: 0, completed: 0 };
+  let totalRated = 0;
+  let totalRatingSum = 0;
+  for (const row of libraryAgg) {
+    if (row._id in statusCounts) {
+      statusCounts[row._id] = row.count;
+    }
+    totalRated += row.ratedCount;
+    totalRatingSum += row.ratingSum;
+  }
+
+  response.json({
+    stats: {
+      library: {
+        ...statusCounts,
+        total:
+          statusCounts.next + statusCounts.playing + statusCounts.completed,
+        averageRating:
+          totalRated > 0
+            ? Number((totalRatingSum / totalRated).toFixed(2))
+            : null,
+      },
+      wishlist: wishlistCount,
+      followers: followersCount,
+      following: followingCount,
+      posts: postsCount,
+    },
+  });
 }

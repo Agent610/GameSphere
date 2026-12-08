@@ -661,3 +661,195 @@ dbTest("library auto-populates startedAt and completedAt on status transitions",
   assert.equal(completed.body.entry.startedAt, playing.body.entry.startedAt);
   assert.ok(completed.body.entry.completedAt);
 });
+
+dbTest("PATCH /api/auth/password verifies current password and updates hash", async () => {
+  const account = await createAccount({ email: "pwchange@example.com" });
+
+  const wrongCurrent = await api("PATCH", "/api/auth/password", {
+    token: account.token,
+    body: {
+      currentPassword: "wrong password",
+      newPassword: "brand new password",
+    },
+  });
+  assert.equal(wrongCurrent.status, 401);
+  assert.equal(wrongCurrent.body.error.code, "INVALID_CREDENTIALS");
+
+  const changed = await api("PATCH", "/api/auth/password", {
+    token: account.token,
+    body: {
+      currentPassword: "correct horse battery",
+      newPassword: "brand new password",
+    },
+  });
+  assert.equal(changed.status, 204);
+
+  const oldLogin = await api("POST", "/api/auth/login", {
+    body: { email: "pwchange@example.com", password: "correct horse battery" },
+  });
+  assert.equal(oldLogin.status, 401);
+
+  const newLogin = await api("POST", "/api/auth/login", {
+    body: { email: "pwchange@example.com", password: "brand new password" },
+  });
+  assert.equal(newLogin.status, 200);
+});
+
+dbTest("post likes, comments, discover feed, and cascading delete", async () => {
+  const author = await createAccount();
+  const reader = await createAccount();
+
+  const postRes = await api("POST", "/api/posts", {
+    token: author.token,
+    body: { content: "Discoverable post!" },
+  });
+  const postId = postRes.body.post._id;
+  assert.equal(postRes.body.post.likeCount, 0);
+  assert.equal(postRes.body.post.commentCount, 0);
+  assert.equal(postRes.body.post.likedByMe, false);
+
+  // Like twice is idempotent.
+  assert.equal(
+    (await api("POST", `/api/posts/${postId}/like`, { token: reader.token }))
+      .status,
+    204,
+  );
+  assert.equal(
+    (await api("POST", `/api/posts/${postId}/like`, { token: reader.token }))
+      .status,
+    204,
+  );
+
+  const commentRes = await api("POST", `/api/posts/${postId}/comments`, {
+    token: reader.token,
+    body: { content: "Nice post!" },
+  });
+  assert.equal(commentRes.status, 201);
+  assert.equal(commentRes.body.comment.content, "Nice post!");
+  const commentId = commentRes.body.comment._id;
+
+  const discoverSignedIn = await api("GET", "/api/posts/discover", {
+    token: reader.token,
+  });
+  assert.equal(discoverSignedIn.status, 200);
+  const found = discoverSignedIn.body.posts.find((p) => p._id === postId);
+  assert.equal(found.likeCount, 1);
+  assert.equal(found.commentCount, 1);
+  assert.equal(found.likedByMe, true);
+
+  const commentsList = await api("GET", `/api/posts/${postId}/comments`);
+  assert.equal(commentsList.status, 200);
+  assert.equal(commentsList.body.comments.length, 1);
+
+  // Unlike and delete comment.
+  assert.equal(
+    (await api("DELETE", `/api/posts/${postId}/like`, { token: reader.token }))
+      .status,
+    204,
+  );
+  assert.equal(
+    (
+      await api("DELETE", `/api/posts/${postId}/comments/${commentId}`, {
+        token: reader.token,
+      })
+    ).status,
+    204,
+  );
+
+  // Post author can delete post (cascades remaining likes/comments).
+  assert.equal(
+    (await api("DELETE", `/api/posts/${postId}`, { token: author.token }))
+      .status,
+    204,
+  );
+});
+
+dbTest("public user library, stats, wishlist move-to-library, reviews, and recommendations", async () => {
+  const player = await createAccount({ platform: "PC" });
+  const visitor = await createAccount();
+
+  const game1 = (
+    await api("POST", "/api/games", {
+      token: player.token,
+      body: { title: "Played RPG", platforms: ["PC"], genres: ["RPG"] },
+    })
+  ).body.game;
+  const game2 = (
+    await api("POST", "/api/games", {
+      token: player.token,
+      body: { title: "Wishlist RPG", platforms: ["PC"], genres: ["RPG"] },
+    })
+  ).body.game;
+  const game3 = (
+    await api("POST", "/api/games", {
+      token: player.token,
+      body: { title: "Recommended RPG", platforms: ["PC"], genres: ["RPG"] },
+    })
+  ).body.game;
+
+  await api("POST", "/api/me/games", {
+    token: player.token,
+    body: {
+      gameId: game1._id,
+      status: "completed",
+      rating: 9,
+      notes: "Masterpiece",
+    },
+  });
+
+  const wish = await api("POST", "/api/me/wishlist", {
+    token: player.token,
+    body: { gameId: game2._id },
+  });
+  assert.equal(wish.status, 201);
+
+  // Move wishlist item to library.
+  const moved = await api(
+    "POST",
+    `/api/me/wishlist/${wish.body.item._id}/move-to-library`,
+    {
+      token: player.token,
+      body: { status: "playing" },
+    },
+  );
+  assert.equal(moved.status, 201);
+  assert.equal(moved.body.entry.status, "playing");
+  assert.ok(moved.body.entry.startedAt);
+
+  const wishlistAfter = await api("GET", "/api/me/wishlist", {
+    token: player.token,
+  });
+  assert.equal(wishlistAfter.body.items.length, 0);
+
+  // Public library & stats.
+  const pubLib = await api(
+    "GET",
+    `/api/users/${player.user._id}/games?status=completed`,
+  );
+  assert.equal(pubLib.status, 200);
+  assert.equal(pubLib.body.games.length, 1);
+
+  const stats = await api("GET", `/api/users/${player.user._id}/stats`);
+  assert.equal(stats.status, 200);
+  assert.equal(stats.body.stats.library.completed, 1);
+  assert.equal(stats.body.stats.library.playing, 1);
+  assert.equal(stats.body.stats.library.total, 2);
+  assert.equal(stats.body.stats.library.averageRating, 9);
+
+  // Game community reviews.
+  const reviews = await api("GET", `/api/games/${game1._id}/reviews`);
+  assert.equal(reviews.status, 200);
+  assert.equal(reviews.body.reviews.length, 1);
+  assert.equal(reviews.body.summary.ratingCount, 1);
+  assert.equal(reviews.body.summary.averageRating, 9);
+
+  // Recommendations exclude games already in library/wishlist.
+  const recs = await api("GET", "/api/me/recommendations", {
+    token: player.token,
+  });
+  assert.equal(recs.status, 200);
+  const recIds = recs.body.games.map((g) => g._id);
+  assert.ok(recIds.includes(game3._id));
+  assert.ok(!recIds.includes(game1._id));
+  assert.ok(!recIds.includes(game2._id));
+});
