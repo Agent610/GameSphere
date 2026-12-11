@@ -98,11 +98,11 @@ File: `src/components/Profile/` (empty).
 
 File: `src/components/Feed/` (empty).
 
-- [15 AA] Load `GET /api/posts/feed` and show each post's `content`, its author's name, and the date. Posts are already sorted newest first and include `author` and, when linked to a game, `game` (`title` and `coverUrl`).
-- [16 AA] Add a "new post" box that calls `POST /api/posts` with `{ content }` (1 to 2000 characters) and, optionally, a `gameId`. Put the new post at the top of the list without reloading the page.
-- [17 AA] Let authors edit (`PATCH /api/posts/:postId`) and delete (`DELETE /api/posts/:postId`) their own posts. Compare `post.author._id` with the signed-in user's `_id` to decide whether to show the buttons.
-- [18 AA] Make each author's name a link to `/users/:userId`.
-- [19 AA] A brand-new account follows nobody, so its feed holds only its own posts. Show a friendly message for an empty feed.
+<!-- - [15 AA] Load `GET /api/posts/feed` and show each post's `content`, its author's name, and the date. Posts are already sorted newest first and include `author` and, when linked to a game, `game` (`title` and `coverUrl`). -->
+<!-- - [16 AA] Add a "new post" box that calls `POST /api/posts` with `{ content }` (1 to 2000 characters) and, optionally, a `gameId`. Put the new post at the top of the list without reloading the page. -->
+<!-- - [17 AA] Let authors edit (`PATCH /api/posts/:postId`) and delete (`DELETE /api/posts/:postId`) their own posts. Compare `post.author._id` with the signed-in user's `_id` to decide whether to show the buttons. -->
+<!-- - [18 AA] Make each author's name a link to `/users/:userId`. -->
+<!-- - [19 AA] A brand-new account follows nobody, so its feed holds only its own posts. Show a friendly message for an empty feed. -->
 
 ### 9. NewsPanel
 
