@@ -11,17 +11,24 @@ function Header({ user, onLogout }) {
       <nav className="header-nav">
         <NavLink to="/">Feed</NavLink>
         <NavLink to="/games">Games</NavLink>
+        <NavLink to="/news">News</NavLink>
         <NavLink to="/profile">Profile</NavLink>
       </nav>
 
       <div className="header-user">
-        <span>
-          {user.firstName} {user.lastName}
-        </span>
+        {user ? (
+          <>
+            <span>
+              {user.firstName} {user.lastName}
+            </span>
 
-        <button type="button" onClick={onLogout}>
-          Sign Out
-        </button>
+            <button type="button" onClick={onLogout}>
+              Sign Out
+            </button>
+          </>
+        ) : (
+          <NavLink to="/login">Sign In</NavLink>
+        )}
       </div>
     </header>
   );

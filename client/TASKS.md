@@ -110,10 +110,12 @@ File: `src/components/NewsPanel/` (empty).
 
 <!-- - [20 DB] Load `GET /api/news`. It needs no token, so it works for signed-out visitors too. -->
 
-- [21 DB] Each item in `items` has `title`, `url`, and `source` (PlayStation Blog, Xbox Wire, or Steam). `summary`, `imageUrl`, and `publishedAt` are present on most items but not all, so handle them being missing.
-- [22 DB] Show each as a link that opens in a new tab (`target="_blank" rel="noreferrer"`).
-- [23 DB] Place the panel beside the feed on wide screens and below it on phones.
-- [24 DB] If the request fails, show "News is unavailable right now" in the panel and leave the rest of the page working.
+<!-- - [21 DB] Each item in `items` has `title`, `url`, and `source` (PlayStation Blog, Xbox Wire, or Steam). `summary`, `imageUrl`, and `publishedAt` are present on most items but not all, so handle them being missing. -->
+
+<!-- - [22 DB] Show each as a link that opens in a new tab (`target="_blank" rel="noreferrer"`). -->
+
+- [23 DB] Place the panel beside the feed on wide screens and below it on phones. (Come back after Angel completes 15-19)
+<!-- - [24 DB] If the request fails, show "News is unavailable right now" in the panel and leave the rest of the page working. -->
 
 ## Finishing touches
 
@@ -127,7 +129,7 @@ File: `src/components/NewsPanel/` (empty).
 ### 11. Get ready for deployment
 
 <!-- - [ 29 AA] Run `npm run build` and confirm it finishes without errors. -->
-- [30 DB] Tell the backend pair the URL the client will be deployed at. We have to add it to the API's allowed origins, or the browser will block its requests.
+- [30 DB] Tell the backend pair the URL the client will be deployed at. We have to add it to the API's allowed origins, or the browser will block its requests. (Complete last)
 
 ## Extra features & polish (Round 2)
 
