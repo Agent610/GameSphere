@@ -1,0 +1,36 @@
+.news-panel {
+  width: 100%;
+  padding: 20px;
+  background-color: black;
+  border-radius: 8px;
+}
+
+.news-panel h2 {
+  margin-top: 0;
+  margin-bottom: 16px;
+}
+
+.news-card {
+  padding: 16px;
+  margin-bottom: 16px;
+  background-color: black;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+}
+
+.news-card h3 {
+  margin-top: 0;
+}
+
+.news-card img {
+  width: 100%;
+  height: auto;
+  max-height: none;
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+.news-card a {
+  display: inline-block;
+  margin-top: 8px;
+}

@@ -1,16 +1,20 @@
 import { useEffect, useState } from "react";
 import apiRequest from "../../utils/api.js";
+import "./NewsPanel.css";
 
 function NewsPanel() {
   const [news, setNews] = useState([]);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     async function fetchNews() {
       try {
         const data = await apiRequest("/api/news");
+        //const data = await apiRequest("/api/news-invalid");
         setNews(data.items);
       } catch (error) {
         console.error("Failed to load news:", error);
+        setError("News is unavailable right now");
       }
     }
 
@@ -20,6 +24,8 @@ function NewsPanel() {
   return (
     <section className="news-panel">
       <h2>Gaming News</h2>
+
+      {error && <p>{error}</p>}
 
       {news.map((article) => (
         <article key={article.url} className="news-card">
