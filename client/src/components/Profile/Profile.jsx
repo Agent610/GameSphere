@@ -5,6 +5,8 @@ import "./Profile.css";
 function Profile({ user }) {
   const [library, setLibrary] = useState([]);
   const [wishlist, setWishlist] = useState([]);
+  const [isLoadingLibrary, setIsLoadingLibrary] = useState(true);
+  const [isLoadingWishlist, setIsLoadingWishlist] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
 
   const [profileForm, setProfileForm] = useState({
@@ -97,6 +99,8 @@ function Profile({ user }) {
         setLibrary(data.games);
       } catch (error) {
         console.error("Failed to load game library:", error);
+      } finally {
+        setIsLoadingLibrary(false);
       }
     }
 
@@ -106,6 +110,8 @@ function Profile({ user }) {
         setWishlist(data.items);
       } catch (error) {
         console.error("Failed to load wishlist:", error);
+      } finally {
+        setIsLoadingWishlist(false);
       }
     }
 
@@ -197,105 +203,116 @@ function Profile({ user }) {
 
       <div className="profile-library">
         <h2>My Game Library</h2>
-        <div className="library-group">
-          <h3>Completed</h3>
-          {completedGames.length > 0 ? (
-            completedGames.map((entry) => (
-              <div key={entry._id} className="library-game">
-                <p key={entry._id}>{entry.game.title}</p>
+        {isLoadingLibrary ? (
+          <p>Loading your library...</p>
+        ) : (
+          <>
+            <div className="library-group">
+              <h3>Completed</h3>
+              {completedGames.length > 0 ? (
+                completedGames.map((entry) => (
+                  <div key={entry._id} className="library-game">
+                    <p key={entry._id}>{entry.game.title}</p>
 
-                <select
-                  value={entry.status}
-                  onChange={(event) =>
-                    handleStatusChange(entry._id, event.target.value)
-                  }
-                >
-                  <option value="next">Next to Play</option>
-                  <option value="playing">Playing</option>
-                  <option value="completed">Completed</option>
-                </select>
-                <button onClick={() => handleRemoveGame(entry._id)}>
-                  Remove
-                </button>
-              </div>
-            ))
-          ) : (
-            <p>No completed games yet, play some games !</p>
-          )}
-        </div>
+                    <select
+                      value={entry.status}
+                      onChange={(event) =>
+                        handleStatusChange(entry._id, event.target.value)
+                      }
+                    >
+                      <option value="next">Next to Play</option>
+                      <option value="playing">Playing</option>
+                      <option value="completed">Completed</option>
+                    </select>
+                    <button onClick={() => handleRemoveGame(entry._id)}>
+                      Remove
+                    </button>
+                  </div>
+                ))
+              ) : (
+                <p>No completed games yet, play some games !</p>
+              )}
+            </div>
 
-        <div className="library-group">
-          <h3>Playing</h3>
-          {playingGames.length > 0 ? (
-            playingGames.map((entry) => (
-              <div key={entry._id} className="library-game">
-                <p>{entry.game.title}</p>
+            <div className="library-group">
+              <h3>Playing</h3>
+              {playingGames.length > 0 ? (
+                playingGames.map((entry) => (
+                  <div key={entry._id} className="library-game">
+                    <p>{entry.game.title}</p>
 
-                <select
-                  value={entry.status}
-                  onChange={(event) =>
-                    handleStatusChange(entry._id, event.target.value)
-                  }
-                >
-                  <option value="next">Next to Play</option>
-                  <option value="playing">Playing</option>
-                  <option value="completed">Completed</option>
-                </select>
+                    <select
+                      value={entry.status}
+                      onChange={(event) =>
+                        handleStatusChange(entry._id, event.target.value)
+                      }
+                    >
+                      <option value="next">Next to Play</option>
+                      <option value="playing">Playing</option>
+                      <option value="completed">Completed</option>
+                    </select>
 
-                <button onClick={() => handleRemoveGame(entry._id)}>
-                  Remove
-                </button>
-              </div>
-            ))
-          ) : (
-            <p>No games currently being played.</p>
-          )}
-        </div>
+                    <button onClick={() => handleRemoveGame(entry._id)}>
+                      Remove
+                    </button>
+                  </div>
+                ))
+              ) : (
+                <p>No games currently being played.</p>
+              )}
+            </div>
 
-        <div className="library-group">
-          <h3>Next to Play</h3>
-          {nextToPlayGames.length > 0 ? (
-            nextToPlayGames.map((entry) => (
-              <div key={entry._id} className="library-game">
-                <p>{entry.game.title}</p>
+            <div className="library-group">
+              <h3>Next to Play</h3>
+              {nextToPlayGames.length > 0 ? (
+                nextToPlayGames.map((entry) => (
+                  <div key={entry._id} className="library-game">
+                    <p>{entry.game.title}</p>
 
-                <select
-                  value={entry.status}
-                  onChange={(event) =>
-                    handleStatusChange(entry._id, event.target.value)
-                  }
-                >
-                  <option value="next">Next to Play</option>
-                  <option value="playing">Playing</option>
-                  <option value="completed">Completed</option>
-                </select>
+                    <select
+                      value={entry.status}
+                      onChange={(event) =>
+                        handleStatusChange(entry._id, event.target.value)
+                      }
+                    >
+                      <option value="next">Next to Play</option>
+                      <option value="playing">Playing</option>
+                      <option value="completed">Completed</option>
+                    </select>
 
-                <button onClick={() => handleRemoveGame(entry._id)}>
-                  Remove
-                </button>
-              </div>
-            ))
-          ) : (
-            <p>No games in your upcoming list.</p>
-          )}
-        </div>
+                    <button onClick={() => handleRemoveGame(entry._id)}>
+                      Remove
+                    </button>
+                  </div>
+                ))
+              ) : (
+                <p>No games in your upcoming list.</p>
+              )}
+            </div>
+          </>
+        )}
       </div>
 
       <div className="profile-wishlist">
         <h2>My Wishlist</h2>
-
-        {wishlist.length > 0 ? (
-          wishlist.map((item) => (
-            <div key={item._id} className="wishlist-item">
-              <p>{item.game.title}</p>
-
-              <button onClick={() => handleRemoveWishlistItem(item._id)}>
-                Remove
-              </button>
-            </div>
-          ))
+        {isLoadingWishlist ? (
+          <p>Loading your wishlist...</p>
         ) : (
-          <p>Your wishlist is currently empty.</p>
+          <>
+            {wishlist.length > 0 ? (
+              wishlist.map((item) => (
+                <div key={item._id} className="wishlist-item">
+                  <p>{item.game.title}</p>
+
+                  <button onClick={() => handleRemoveWishlistItem(item._id)}>
+                    Remove
+                  </button>
+                </div>
+              ))
+            ) : (
+              <p>Your wishlist is currently empty.</p>
+            )}
+          </>
         )}
       </div>
     </section>

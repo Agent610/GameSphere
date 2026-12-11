@@ -119,14 +119,14 @@ File: `src/components/NewsPanel/` (empty).
 
 ### 10. Loading, errors, and layout
 
-- [ 25 AA] Show a loading state while each list is being fetched.
-- [ 26 AA] Check every page at phone width (about 375px).
-- [27 AA] Run `npm run lint` and fix what it reports.
-- [28 AA] Remove the unused Vite starter files in `src/assets/` (`react.svg`, `vite.svg`) if nothing imports them.
+<!-- - [ 25 AA] Show a loading state while each list is being fetched. -->
+<!-- - [ 26 AA] Check every page at phone width (about 375px). -->
+<!-- - [27 AA] Run `npm run lint` and fix what it reports. -->
+<!-- - [28 AA] Remove the unused Vite starter files in `src/assets/` (`react.svg`, `vite.svg`) if nothing imports them. -->
 
 ### 11. Get ready for deployment
 
-- [ 29 AA] Run `npm run build` and confirm it finishes without errors.
+<!-- - [ 29 AA] Run `npm run build` and confirm it finishes without errors. -->
 - [30 DB] Tell the backend pair the URL the client will be deployed at. We have to add it to the API's allowed origins, or the browser will block its requests.
 
 ## Extra features & polish (Round 2)

@@ -8,6 +8,7 @@ function UserProfile({ user }) {
 
   const [profile, setProfile] = useState(null);
   const [posts, setPosts] = useState([]);
+  const [isLoadingPosts, setIsLoadingPosts] = useState(true);
   const [isFollowing, setIsFollowing] = useState(false);
 
   useEffect(() => {
@@ -30,6 +31,8 @@ function UserProfile({ user }) {
         setPosts(data.posts);
       } catch (error) {
         console.error("Failed to load user posts:", error);
+      } finally {
+        setIsLoadingPosts(false);
       }
     }
 
@@ -89,15 +92,20 @@ function UserProfile({ user }) {
 
       <div className="user-posts">
         <h2>Posts</h2>
-
-        {posts.length > 0 ? (
-          posts.map((post) => (
-            <div key={post._id} className="user-post">
-              <p>{post.content}</p>
-            </div>
-          ))
+        {isLoadingPosts ? (
+          <p>Loading posts...</p>
         ) : (
-          <p>This user hasn't posted anything yet.</p>
+          <>
+            {posts.length > 0 ? (
+              posts.map((post) => (
+                <div key={post._id} className="user-post">
+                  <p>{post.content}</p>
+                </div>
+              ))
+            ) : (
+              <p>This user hasn't posted anything yet.</p>
+            )}
+          </>
         )}
       </div>
     </section>

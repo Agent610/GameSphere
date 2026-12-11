@@ -30,7 +30,7 @@ function App() {
       try {
         const data = await apiRequest("/api/auth/me");
         setUser(data.user);
-      } catch (error) {
+      } catch {
         localStorage.removeItem("token");
         setUser(null);
       } finally {
