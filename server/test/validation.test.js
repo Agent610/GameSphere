@@ -4,7 +4,11 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { parseFeed } from "../services/newsService.js";
+import {
+  confirmYouTubeImages,
+  parseFeed,
+  upgradeImageUrl,
+} from "../services/newsService.js";
 import { escapeRegex, getPagination } from "../utils/pagination.js";
 import {
   optionalDate,
@@ -138,4 +142,96 @@ test("parseFeed handles single items, strips WordPress footers, and throws on no
     publishedAt: undefined,
     source: "Single Blog",
   });
+});
+
+test("upgradeImageUrl swaps small news image copies for sharper versions", () => {
+  // YouTube thumbnails become the 1280x720 version.
+  assert.equal(
+    upgradeImageUrl("https://i.ytimg.com/vi/5rDifLN376E/hqdefault.jpg"),
+    "https://i.ytimg.com/vi/5rDifLN376E/maxresdefault.jpg",
+  );
+  assert.equal(
+    upgradeImageUrl("https://img.youtube.com/vi/a-b_c/mqdefault.jpg"),
+    "https://img.youtube.com/vi/a-b_c/maxresdefault.jpg",
+  );
+
+  // Xbox Wire loses only the WordPress size suffix at the end of the name.
+  assert.equal(
+    upgradeImageUrl(
+      "https://xboxwire.thesourcemediaassets.com/sites/2/2026/12/Reveal_1920x1080_FINAL-5e6d-1024x576.jpg",
+    ),
+    "https://xboxwire.thesourcemediaassets.com/sites/2/2026/12/Reveal_1920x1080_FINAL-5e6d.jpg",
+  );
+
+  // PlayStation Blog asks for a 1600px-wide copy instead of the 1024px one.
+  assert.equal(
+    upgradeImageUrl(
+      "https://blog.playstation.com/tachyon/2026/12/abc.jpeg?fit=1024%2C1024",
+    ),
+    "https://blog.playstation.com/tachyon/2026/12/abc.jpeg?w=1600",
+  );
+
+  // Everything else is left alone, including PlayStation originals with no
+  // resize parameters and look-alike file names on other sites.
+  for (const unchanged of [
+    "https://blog.playstation.com/tachyon/2026/12/original.png",
+    "https://live.staticflickr.com/65535/55698882991_de2d0253ff_k.jpg",
+    "https://example.com/art-1024x576.jpg",
+    "https://i.ytimg.com/vi/5rDifLN376E/maxresdefault.jpg",
+  ]) {
+    assert.equal(upgradeImageUrl(unchanged), unchanged);
+  }
+});
+
+test("parseFeed returns the sharper image URL", () => {
+  const rss = `<?xml version="1.0" encoding="UTF-8"?>
+    <rss version="2.0"><channel>
+      <title>Video Blog</title>
+      <item>
+        <title>Trailer</title>
+        <link>https://example.com/trailer</link>
+        <media:thumbnail url="https://i.ytimg.com/vi/abc123/hqdefault.jpg" />
+      </item>
+    </channel></rss>`;
+
+  assert.equal(
+    parseFeed(rss)[0].imageUrl,
+    "https://i.ytimg.com/vi/abc123/maxresdefault.jpg",
+  );
+});
+
+test("confirmYouTubeImages falls back to hqdefault when maxresdefault is missing", async (t) => {
+  // Pretend YouTube has a sharp picture for "good" only, and no answer at
+  // all for "slow". No real network requests are made.
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    assert.equal(options.method, "HEAD");
+    if (url.includes("/slow/")) {
+      throw new DOMException("timed out", "TimeoutError");
+    }
+    return new Response(null, { status: url.includes("/good/") ? 200 : 404 });
+  });
+
+  const items = await confirmYouTubeImages([
+    { title: "A", imageUrl: "https://i.ytimg.com/vi/good/maxresdefault.jpg" },
+    {
+      title: "B",
+      imageUrl: "https://i.ytimg.com/vi/missing/maxresdefault.jpg",
+    },
+    { title: "C", imageUrl: "https://i.ytimg.com/vi/slow/maxresdefault.jpg" },
+    { title: "D", imageUrl: "https://example.com/cover.jpg" },
+    { title: "E" },
+  ]);
+
+  assert.deepEqual(
+    items.map((item) => item.imageUrl),
+    [
+      "https://i.ytimg.com/vi/good/maxresdefault.jpg",
+      "https://i.ytimg.com/vi/missing/hqdefault.jpg",
+      "https://i.ytimg.com/vi/slow/hqdefault.jpg",
+      "https://example.com/cover.jpg",
+      undefined,
+    ],
+  );
+  // Only the three YouTube pictures were checked.
+  assert.equal(globalThis.fetch.mock.callCount(), 3);
 });

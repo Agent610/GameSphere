@@ -21,6 +21,9 @@ const FEED_TIMEOUT_MS = 7000;
 const CACHE_MINUTES = 10;
 const MAX_ITEMS = 30;
 const MAX_SUMMARY_LENGTH = 280;
+// How long to wait when checking that a sharper YouTube thumbnail exists.
+const IMAGE_CHECK_TIMEOUT_MS = 3000;
+const YOUTUBE_IMAGE_HOSTS = ["i.ytimg.com", "img.youtube.com"];
 
 const parser = new XMLParser({
   // Keep attributes such as <enclosure url="...">; they are read as "@_url".
@@ -81,6 +84,38 @@ function toSummary(html) {
     : text;
 }
 
+// Feeds often link a small copy of an article's picture, which looks blurry
+// once the news panel stretches it. These sites keep a sharper version at a
+// predictable address, so ask for that instead. Any other URL comes back
+// unchanged. Exported so the tests can check it.
+export function upgradeImageUrl(value) {
+  const url = new URL(value);
+
+  if (YOUTUBE_IMAGE_HOSTS.includes(url.hostname)) {
+    // Video thumbnails: hqdefault is 480x360 with black bars above and below;
+    // maxresdefault is 1280x720. A few videos have no maxresdefault, which
+    // confirmYouTubeImages below checks for.
+    url.pathname = url.pathname.replace(
+      /^(\/vi\/[\w-]+\/)(?:default|mqdefault|hqdefault|sddefault)\.jpg$/,
+      "$1maxresdefault.jpg",
+    );
+  } else if (url.hostname === "xboxwire.thesourcemediaassets.com") {
+    // Xbox Wire runs on WordPress, which adds the copy's size to the file name
+    // ("art-1024x576.jpg"). Without it, the address is the original upload.
+    url.pathname = url.pathname.replace(/-\d+x\d+(\.\w+)$/, "$1");
+  } else if (
+    url.hostname === "blog.playstation.com" &&
+    url.pathname.startsWith("/tachyon/") &&
+    url.search
+  ) {
+    // The PlayStation Blog resizes images on the fly from the query string
+    // (?fit=1024,1024). Ask for a copy 1600 pixels wide instead.
+    url.search = "?w=1600";
+  }
+
+  return url.toString();
+}
+
 // Feeds attach a picture in different ways. Try the common ones in turn, then
 // fall back to the first <img> inside the article's HTML.
 function findImage(item) {
@@ -99,7 +134,7 @@ function findImage(item) {
   for (const candidate of candidates) {
     const url = safeUrl(candidate);
     if (url) {
-      return url;
+      return upgradeImageUrl(url);
     }
   }
   return undefined;
@@ -202,6 +237,44 @@ function configuredFeeds() {
   return feeds;
 }
 
+// upgradeImageUrl asks YouTube for each video's maxresdefault picture, but a
+// few videos do not have one. Check each of those once (the result is cached
+// with the news) and fall back to hqdefault, which every video has.
+// Exported so the tests can check it.
+export async function confirmYouTubeImages(items) {
+  return Promise.all(
+    items.map(async (item) => {
+      if (
+        !item.imageUrl ||
+        !YOUTUBE_IMAGE_HOSTS.includes(new URL(item.imageUrl).hostname) ||
+        !item.imageUrl.endsWith("/maxresdefault.jpg")
+      ) {
+        return item;
+      }
+
+      try {
+        const response = await fetch(item.imageUrl, {
+          method: "HEAD",
+          signal: AbortSignal.timeout(IMAGE_CHECK_TIMEOUT_MS),
+        });
+        if (response.ok) {
+          return item;
+        }
+      } catch {
+        // No answer in time: use the thumbnail we know exists.
+      }
+
+      return {
+        ...item,
+        imageUrl: item.imageUrl.replace(
+          /\/maxresdefault\.jpg$/,
+          "/hqdefault.jpg",
+        ),
+      };
+    }),
+  );
+}
+
 async function fetchFeed(feed) {
   const response = await fetch(feed.url, {
     headers: { accept: "application/rss+xml, application/xml, text/xml" },
@@ -247,11 +320,13 @@ export async function getGamingNews() {
     );
   }
 
-  const items = succeeded
-    .flatMap((result) => result.value)
-    // Newest first. Articles without a date go last.
-    .sort((a, b) => (b.publishedAt ?? "").localeCompare(a.publishedAt ?? ""))
-    .slice(0, MAX_ITEMS);
+  const items = await confirmYouTubeImages(
+    succeeded
+      .flatMap((result) => result.value)
+      // Newest first. Articles without a date go last.
+      .sort((a, b) => (b.publishedAt ?? "").localeCompare(a.publishedAt ?? ""))
+      .slice(0, MAX_ITEMS),
+  );
 
   cache = {
     key,
