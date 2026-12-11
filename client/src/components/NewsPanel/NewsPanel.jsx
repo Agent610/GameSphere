@@ -25,11 +25,20 @@ function NewsPanel() {
         <article key={article.url} className="news-card">
           <h3>{article.title}</h3>
 
+          {article.imageUrl && (
+            <img src={article.imageUrl} alt={article.title} />
+          )}
+
           {article.summary && <p>{article.summary}</p>}
 
+          {article.publishedAt && (
+            <p>
+              Published: {new Date(article.publishedAt).toLocaleDateString()}
+            </p>
+          )}
           <p>Source: {article.source}</p>
 
-          <a href={article.url} target="_blank" rel="noopener noreferrer">
+          <a href={article.url} target="_blank" rel="noreferrer">
             Read More
           </a>
         </article>
