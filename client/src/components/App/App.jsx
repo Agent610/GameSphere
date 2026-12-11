@@ -6,7 +6,8 @@ import apiRequest from "../../utils/api.js";
 import { Routes, Route, Navigate, useNavigate } from "react-router-dom";
 import AuthenticatedLayout from "../AuthenticatedLayout/AuthenticatedLayout.jsx";
 import Profile from "../Profile/Profile.jsx";
-//import GameList from "../GameList/GameList.jsx";
+import Feed from "../Feed/Feed.jsx";
+import GameList from "../GameList/GameList.jsx";
 import UserProfile from "../UserProfile/UserProfile.jsx";
 import NewsPanel from "../NewsPanel/NewsPanel.jsx";
 import PublicLayout from "../PublicLayout/PublicLayout.jsx";
@@ -30,7 +31,7 @@ function App() {
       try {
         const data = await apiRequest("/api/auth/me");
         setUser(data.user);
-      } catch (error) {
+      } catch {
         localStorage.removeItem("token");
         setUser(null);
       } finally {
@@ -158,21 +159,12 @@ function App() {
             )
           }
         >
-          <Route
-            path="/"
-            element={
-              <main>
-                <h1>Welcome to GameSphere, {user?.firstName}!</h1>
-                <p>You are successfully signed in.</p>
-              </main>
-            }
-          />
+          <Route path="/" element={<Feed user={user} />} />
 
+          <Route path="/games" element={<GameList />} />
           <Route path="/profile" element={<Profile user={user} />} />
           <Route path="/users/:userId" element={<UserProfile user={user} />} />
         </Route>
-
-        {/* <Route path="/games" element={<GameList />} /> */}
 
         <Route
           path="*"

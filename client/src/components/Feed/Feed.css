@@ -1,0 +1,116 @@
+.feed {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 32px;
+}
+
+.feed h1 {
+  margin: 0 0 20px;
+}
+
+.feed-new-post {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 28px;
+  padding: 18px 20px;
+  border: 1px solid #36435b;
+  border-radius: 10px;
+  background: #151c2e;
+}
+
+.feed-new-post label {
+  font-weight: 600;
+}
+
+.feed-new-post textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #36435b;
+  border-radius: 6px;
+  background: #0b1020;
+  color: #f8fafc;
+  resize: vertical;
+}
+
+.feed-new-post-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.feed-new-post button {
+  padding: 9px 20px;
+  border: 0;
+  border-radius: 6px;
+  background: #7c5cff;
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.feed-new-post button:hover:not(:disabled) {
+  background: #6b4be8;
+}
+
+.feed-new-post button:disabled {
+  background: #29344a;
+  color: #7e8ba3;
+  cursor: not-allowed;
+}
+
+.feed-count {
+  color: #7e8ba3;
+  font-size: 13px;
+}
+
+.feed-count-over {
+  color: #feb2b2;
+}
+
+.feed-error {
+  margin: 0;
+  color: #feb2b2;
+  font-size: 14px;
+}
+
+.feed-status {
+  color: #a8b3c7;
+}
+
+.feed-empty {
+  padding: 28px 24px;
+  border: 1px dashed #36435b;
+  border-radius: 10px;
+  color: #a8b3c7;
+  text-align: center;
+}
+
+.feed-empty h2 {
+  margin: 0 0 8px;
+  color: #f8fafc;
+  font-size: 20px;
+}
+
+.feed-empty p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.feed-empty a {
+  color: #b6a6ff;
+}
+
+.feed-posts {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+@media (max-width: 425px) {
+  .feed {
+    padding: 20px 16px;
+  }
+}

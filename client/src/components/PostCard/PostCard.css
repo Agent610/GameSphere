@@ -1,0 +1,135 @@
+.post-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 20px;
+  border: 1px solid #36435b;
+  border-radius: 10px;
+  background: #151c2e;
+}
+
+.post-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.post-card-author {
+  color: #b6a6ff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.post-card-author:hover {
+  color: #9b87ff;
+  text-decoration: underline;
+}
+
+.post-card-date {
+  color: #7e8ba3;
+  font-size: 13px;
+}
+
+.post-card-content {
+  margin: 0;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.post-card-game {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border-radius: 8px;
+  background: #0b1020;
+  color: #a8b3c7;
+  font-size: 14px;
+}
+
+.post-card-game img {
+  width: 64px;
+  aspect-ratio: 16 / 9;
+  border-radius: 4px;
+  object-fit: contain;
+  background: #29344a;
+}
+
+.post-card-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.post-card-edit textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #36435b;
+  border-radius: 6px;
+  background: #0b1020;
+  color: #f8fafc;
+  resize: vertical;
+}
+
+.post-card-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  color: #a8b3c7;
+  font-size: 14px;
+}
+
+.post-card-buttons button {
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 6px;
+  background: #7c5cff;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.post-card-buttons button:hover:not(:disabled) {
+  background: #6b4be8;
+}
+
+.post-card-buttons button:disabled {
+  background: #29344a;
+  color: #7e8ba3;
+  cursor: not-allowed;
+}
+
+.post-card-buttons .post-card-button-secondary {
+  border: 1px solid #36435b;
+  background: transparent;
+  color: #cbd5e0;
+}
+
+.post-card-buttons .post-card-button-secondary:hover {
+  background: #29344a;
+}
+
+.post-card-buttons .post-card-button-danger {
+  background: #c53030;
+}
+
+.post-card-buttons .post-card-button-danger:hover {
+  background: #9b2c2c;
+}
+
+.post-card-count {
+  margin-right: auto;
+  font-size: 13px;
+}
+
+.post-card-error {
+  margin: 0;
+  color: #feb2b2;
+  font-size: 14px;
+}

@@ -1,0 +1,107 @@
+.game-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #36435b;
+  border-radius: 10px;
+  background: #151c2e;
+}
+
+.game-card-cover,
+.game-card-placeholder {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+
+/* contain shows the whole cover. Covers come in different shapes (wide store
+   banners, tall box art), so any leftover space is filled with the background. */
+.game-card-cover {
+  display: block;
+  object-fit: contain;
+  background: #0b1020;
+}
+
+.game-card-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #29344a;
+  color: #7e8ba3;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.game-card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px 16px;
+}
+
+.game-card-title {
+  margin: 0 0 4px;
+  font-size: 17px;
+  line-height: 1.3;
+}
+
+.game-card-detail {
+  margin: 0;
+  color: #a8b3c7;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.game-card-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 12px;
+}
+
+.game-card-library {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.game-card-library select {
+  padding: 8px;
+  border: 1px solid #36435b;
+  border-radius: 6px;
+  background: #0b1020;
+  color: #f8fafc;
+  font-size: 14px;
+}
+
+.game-card-button {
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: #7c5cff;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.game-card-button:hover {
+  background: #6b4be8;
+}
+
+.game-card-button-secondary {
+  border: 1px solid #7c5cff;
+  background: transparent;
+  color: #b6a6ff;
+}
+
+.game-card-button-secondary:hover {
+  background: #29344a;
+}
+
+.game-card-feedback {
+  margin: 4px 0 0;
+  color: #b6a6ff;
+  font-size: 13px;
+}
