@@ -4,6 +4,8 @@ import express from "express";
 import {
   deleteAccount,
   getUserById,
+  getUserGames,
+  getUserStats,
   listUsers,
   updateProfile,
 } from "../controllers/userController.js";
@@ -30,6 +32,10 @@ router.get("/:userId/followers", getFollowers);
 router.get("/:userId/following", getFollowing);
 router.post("/:userId/follow", authMiddleware, followUser);
 router.delete("/:userId/follow", authMiddleware, unfollowUser);
+
+// Public library and profile stats.
+router.get("/:userId/games", getUserGames);
+router.get("/:userId/stats", getUserStats);
 
 // Public profile.
 router.get("/:userId", getUserById);

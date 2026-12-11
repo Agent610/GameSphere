@@ -5,9 +5,12 @@
 // user cannot read or change another user's library.
 
 import { Game } from "../models/Game.js";
+import { User } from "../models/User.js";
 import { UserGame } from "../models/UserGame.js";
+import { WishlistItem } from "../models/WishlistItem.js";
 import { ApiError } from "../utils/ApiError.js";
-import { LIBRARY_STATUSES } from "../utils/constants.js";
+import { LIBRARY_STATUSES, PLATFORM_GROUPS } from "../utils/constants.js";
+import { getPagination } from "../utils/pagination.js";
 import {
   optionalDate,
   optionalRating,
@@ -200,4 +203,66 @@ export async function removeUserGame(request, response) {
   }
 
   response.status(204).end();
+}
+
+// GET /api/me/recommendations?limit=  (requires a token)
+// Suggests catalog games matching the user's preferred platform and favorite
+// genres, excluding games already in their library or wishlist.
+export async function getRecommendations(request, response) {
+  const { limit } = getPagination({ limit: request.query.limit ?? "12" });
+  const userId = request.user.id;
+
+  const [user, libraryEntries, wishlistItems] = await Promise.all([
+    User.findById(userId).select("platform").lean(),
+    UserGame.find({ user: userId })
+      .select("game rating")
+      .populate("game", "genres")
+      .lean(),
+    WishlistItem.find({ user: userId }).select("game").lean(),
+  ]);
+
+  const excludeIds = [
+    ...libraryEntries.map((entry) => entry.game?._id).filter(Boolean),
+    ...wishlistItems.map((item) => item.game),
+  ];
+
+  // Collect genres from the user's library, weighting highly-rated games.
+  const genreScores = new Map();
+  for (const entry of libraryEntries) {
+    const weight = entry.rating ? entry.rating : 5;
+    for (const genre of entry.game?.genres ?? []) {
+      genreScores.set(genre, (genreScores.get(genre) ?? 0) + weight);
+    }
+  }
+  const topGenres = [...genreScores.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5)
+    .map(([genre]) => genre);
+
+  const filter = {};
+  if (excludeIds.length > 0) {
+    filter._id = { $nin: excludeIds };
+  }
+  if (user?.platform && Object.hasOwn(PLATFORM_GROUPS, user.platform)) {
+    filter.platforms = { $in: PLATFORM_GROUPS[user.platform] };
+  }
+  if (topGenres.length > 0) {
+    filter.genres = { $in: topGenres };
+  }
+
+  let games = await Game.find(filter)
+    .select("-description")
+    .sort({ totalRatingCount: -1, totalRating: -1, _id: 1 })
+    .limit(limit);
+
+  // Fall back to platform-only or overall popular if genre filter was too narrow.
+  if (games.length === 0 && topGenres.length > 0) {
+    delete filter.genres;
+    games = await Game.find(filter)
+      .select("-description")
+      .sort({ totalRatingCount: -1, totalRating: -1, _id: 1 })
+      .limit(limit);
+  }
+
+  response.json({ games });
 }

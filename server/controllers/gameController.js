@@ -2,13 +2,16 @@
 // A user's personal lists are separate: see userGameController.js (library)
 // and wishlistController.js.
 
+import mongoose from "mongoose";
 import validator from "validator";
 import { Game } from "../models/Game.js";
+import { UserGame } from "../models/UserGame.js";
 import { ApiError } from "../utils/ApiError.js";
 import {
   CATALOG_PLATFORM_NAMES,
   GAME_SORTS,
   PLATFORM_GROUPS,
+  PUBLIC_USER_FIELDS,
 } from "../utils/constants.js";
 import { getPagination, escapeRegex } from "../utils/pagination.js";
 import {
@@ -139,6 +142,55 @@ export async function getGame(request, response) {
   }
 
   response.json({ game });
+}
+
+// GET /api/games/:gameId/reviews?page=&limit=
+// Returns GameSphere community ratings and notes for a game.
+export async function getGameReviews(request, response) {
+  const gameId = requireObjectId(request.params.gameId, "gameId");
+  if (!(await Game.exists({ _id: gameId }))) {
+    throw new ApiError(404, "GAME_NOT_FOUND", "Game not found");
+  }
+
+  const { page, limit, skip } = getPagination(request.query);
+  const gameObjectId = new mongoose.Types.ObjectId(gameId);
+  const filter = {
+    game: gameObjectId,
+    $or: [{ rating: { $type: "number" } }, { notes: { $exists: true, $ne: "" } }],
+  };
+
+  const [reviews, total, ratingAgg] = await Promise.all([
+    UserGame.find(filter)
+      .select("user status rating notes updatedAt")
+      .populate("user", PUBLIC_USER_FIELDS)
+      .sort({ updatedAt: -1 })
+      .skip(skip)
+      .limit(limit),
+    UserGame.countDocuments(filter),
+    UserGame.aggregate([
+      { $match: { game: gameObjectId, rating: { $type: "number" } } },
+      {
+        $group: {
+          _id: null,
+          count: { $sum: 1 },
+          averageRating: { $avg: "$rating" },
+        },
+      },
+    ]),
+  ]);
+
+  const stats = ratingAgg[0];
+  response.json({
+    reviews,
+    summary: {
+      ratingCount: stats?.count ?? 0,
+      averageRating:
+        stats?.averageRating !== undefined
+          ? Number(stats.averageRating.toFixed(2))
+          : null,
+    },
+    pagination: { page, limit, total },
+  });
 }
 
 // POST /api/games  (requires a token)

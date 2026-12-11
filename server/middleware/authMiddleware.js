@@ -59,3 +59,14 @@ export default async function authMiddleware(request, response, next) {
   request.user = { id: user.id };
   return next();
 }
+
+// Like authMiddleware, but allows unauthenticated requests through with
+// request.user = null. If an Authorization header IS provided, it must be valid.
+export async function optionalAuthMiddleware(request, response, next) {
+  const authorization = request.get("authorization");
+  if (!authorization || !authorization.trim()) {
+    request.user = null;
+    return next();
+  }
+  return authMiddleware(request, response, next);
+}

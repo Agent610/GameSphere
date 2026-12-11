@@ -2,8 +2,10 @@
 // Like the library, everything is scoped to request.user.id from the token.
 
 import { Game } from "../models/Game.js";
+import { UserGame } from "../models/UserGame.js";
 import { WishlistItem } from "../models/WishlistItem.js";
 import { ApiError } from "../utils/ApiError.js";
+import { LIBRARY_STATUSES } from "../utils/constants.js";
 import { requireObjectId } from "../utils/requestValidation.js";
 
 // GET /api/me/wishlist
@@ -52,4 +54,42 @@ export async function removeWishlistItem(request, response) {
   }
 
   response.status(204).end();
+}
+
+// POST /api/me/wishlist/:itemId/move-to-library
+// Body: { status? } (defaults to "next")
+// Atomically moves a wishlist item into the user's library. Responds 201 { entry }.
+export async function moveWishlistItemToLibrary(request, response) {
+  const itemId = requireObjectId(request.params.itemId, "itemId");
+  const status = request.body.status ?? "next";
+  if (typeof status !== "string" || !LIBRARY_STATUSES.includes(status)) {
+    throw new ApiError(
+      400,
+      "INVALID_STATUS",
+      `status must be one of: ${LIBRARY_STATUSES.join(", ")}`,
+    );
+  }
+
+  const item = await WishlistItem.findOne({
+    _id: itemId,
+    user: request.user.id,
+  });
+  if (!item) {
+    throw new ApiError(
+      404,
+      "WISHLIST_ITEM_NOT_FOUND",
+      "Wishlist item not found",
+    );
+  }
+
+  const entry = await UserGame.create({
+    user: request.user.id,
+    game: item.game,
+    status,
+    startedAt: status === "playing" ? new Date() : undefined,
+    completedAt: status === "completed" ? new Date() : undefined,
+  });
+  await WishlistItem.deleteOne({ _id: item._id });
+  await entry.populate("game");
+  response.status(201).json({ entry });
 }

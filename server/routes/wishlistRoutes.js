@@ -4,6 +4,7 @@ import express from "express";
 import {
   addWishlistItem,
   listWishlist,
+  moveWishlistItemToLibrary,
   removeWishlistItem,
 } from "../controllers/wishlistController.js";
 import authMiddleware from "../middleware/authMiddleware.js";
@@ -16,6 +17,7 @@ router.use(authMiddleware);
 router.get("/", listWishlist);
 router.post("/", addWishlistItem);
 // :itemId is the id of the wishlist item, not of the game.
+router.post("/:itemId/move-to-library", moveWishlistItemToLibrary);
 router.delete("/:itemId", removeWishlistItem);
 
 export default router;

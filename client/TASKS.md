@@ -158,3 +158,13 @@ File: `src/components/NewsPanel/` (empty).
 - [42] **Replace `alert()` calls with inline UI feedback:** replace browser `alert()` dialogs in `Profile.jsx` (and any other components) with styled success/error banners or toast notifications.
 - [43] **404 Not Found page:** add a catch-all `*` route in React Router so unknown URLs show a clean "Page not found" screen with a link back to `/`.
 - [44] **Keyboard & screen-reader accessibility pass:** ensure all modals/dropdowns can be closed with `Escape`, icon-only buttons have `aria-label`, images have descriptive `alt` text, and form errors are announced cleanly.
+
+### 16. Community & Personalized Features (Round 3)
+
+- [45] **Post Likes & Comments:** add a Like button (`POST`/`DELETE /api/posts/:postId/like`) showing `likeCount` and `likedByMe`, plus expandable comments (`GET`/`POST`/`DELETE /api/posts/:postId/comments`) on each post card.
+- [46] **Discover Feed tab on `/`:** add a "Following" vs "Discover" toggle in `Feed.jsx` using `GET /api/posts/discover` so new users see community posts right away.
+- [47] **Public Libraries & Stats on `/users/:userId`:** display `GET /api/users/:userId/stats` (Completed, Playing, Next, Average Rating, Followers, Following) and their public library from `GET /api/users/:userId/games`.
+- [48] **"Move to Library" button on Wishlist:** on `Profile.jsx`, add a "Move to Library" button on each wishlist item calling `POST /api/me/wishlist/:itemId/move-to-library`.
+- [49] **"Recommended for You" shelf on `/games`:** load `GET /api/me/recommendations` for signed-in users and show personalized picks above the catalog.
+- [50] **Community Reviews on Game Detail (`/games/:gameId`):** show GameSphere's community average rating and player notes from `GET /api/games/:gameId/reviews`.
+- [51] **Change Password form in Profile settings:** add a password update form calling `PATCH /api/auth/password` (`currentPassword`, `newPassword`).
