@@ -1,0 +1,88 @@
+.game-list {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px;
+}
+
+.game-list h1 {
+  margin: 0 0 20px;
+}
+
+.game-list-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.game-list-filters input,
+.game-list-filters select {
+  padding: 10px 12px;
+  border: 1px solid #36435b;
+  border-radius: 6px;
+  background: #151c2e;
+  color: #f8fafc;
+}
+
+.game-list-filters input {
+  flex: 1;
+  min-width: 200px;
+}
+
+.game-list-filters button,
+.game-list-pagination button {
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 6px;
+  background: #7c5cff;
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.game-list-filters button:hover,
+.game-list-pagination button:hover:not(:disabled) {
+  background: #6b4be8;
+}
+
+.game-list-status {
+  color: #a8b3c7;
+}
+
+.game-list-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+.game-list-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 28px;
+  color: #a8b3c7;
+}
+
+.game-list-pagination button:disabled {
+  background: #29344a;
+  color: #7e8ba3;
+  cursor: not-allowed;
+}
+
+@media (max-width: 425px) {
+  .game-list {
+    padding: 20px 16px;
+  }
+
+  .game-list-filters input,
+  .game-list-filters select,
+  .game-list-filters button {
+    width: 100%;
+  }
+
+  .game-list-grid {
+    grid-template-columns: 1fr;
+  }
+}

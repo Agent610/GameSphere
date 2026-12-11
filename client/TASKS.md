@@ -69,14 +69,14 @@ Files: `src/components/Header/`, `src/components/Footer/` (both empty).
 
 Files: `src/components/GameList/`, `src/components/GameCard/` (both empty).
 
-- [4 AA] GameCard shows one game: cover image (`coverUrl`), `title`, `platforms`, and `genres`. Some games have no cover, so give the card a placeholder.
-- [5 AA] GameList loads `GET /api/games` and renders a GameCard for each game in `games`.
-- [6 AA] Add a search box (`?q=zelda`) and a platform filter (`?platform=PC`). The platform values are the same five as on the Register form.
-- [7 AA] Add paging with `?page=2&limit=20`. The response includes `pagination: { page, limit, total }`.
-- [8 AA] Add two buttons to each card:
+<!-- - [4 AA] GameCard shows one game: cover image (`coverUrl`), `title`, `platforms`, and `genres`. Some games have no cover, so give the card a placeholder. -->
+<!-- - [5 AA] GameList loads `GET /api/games` and renders a GameCard for each game in `games`. -->
+<!-- - [6 AA] Add a search box (`?q=zelda`) and a platform filter (`?platform=PC`). The platform values are the same five as on the Register form. -->
+<!-- - [7 AA] Add paging with `?page=2&limit=20`. The response includes `pagination: { page, limit, total }`. -->
+<!-- - [8 AA] Add two buttons to each card:
   - "Add to library" calls `POST /api/me/games` with `{ gameId, status }`, where status is `next`, `playing`, or `completed`.
   - "Add to wishlist" calls `POST /api/me/wishlist` with `{ gameId }`.
-  - Both answer `409 CONFLICT` if the game is already there. Show that as "already added", not as a failure.
+  - Both answer `409 CONFLICT` if the game is already there. Show that as "already added", not as a failure. -->
 
 ### 7. Profile
 
