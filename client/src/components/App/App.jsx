@@ -159,7 +159,15 @@ function App() {
             )
           }
         >
-          <Route path="/" element={<Feed user={user} />} />
+          <Route
+            path="/"
+            element={
+              <div className="home-layout">
+                <Feed user={user} />
+                <NewsPanel />
+              </div>
+            }
+          />
 
           <Route path="/games" element={<GameList />} />
           <Route path="/profile" element={<Profile user={user} />} />

@@ -24,3 +24,21 @@
   font-size: 14px;
   line-height: 1.5;
 }
+
+.home-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+  gap: 24px;
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 24px;
+  align-items: start;
+}
+
+@media screen and (max-width: 768px) {
+  .home-layout {
+    grid-template-columns: 1fr;
+    padding: 16px;
+  }
+}
