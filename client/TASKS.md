@@ -138,6 +138,8 @@ File: `src/components/NewsPanel/` (empty).
 
 <!-- - [31 DB] **User search / "Find Gamers" page** (`/users` or a search bar in the Header): call `GET /api/users?q=<query>&page=1&limit=20` so users can discover and follow other players instead of only clicking names in the feed. Link each result to `/users/:userId`. -->
 
+0
+
 - [32 AA] **Genre filter & sort controls on GameList:** load genre options from `GET /api/games/genres` into a dropdown (`?genre=`) and add a sort selector (`?sort=popular`, `newest`, `title`) alongside the existing search and platform filters.
 - [33 DB] **Game detail page or modal** (`/games/:gameId`): clicking a `GameCard` opens a detail view loaded from `GET /api/games/:gameId`, showing the full `description`, `releaseDate`, `totalRating`, `totalRatingCount`, `igdbUrl` link, and library/wishlist actions.
 - [34 AA] **"Add a game" modal/form on `/games`:** let signed-in users submit a missing game to the catalog via `POST /api/games` (`title`, `platforms`, `genres`, `description`, `coverUrl`, `releaseDate`) and handle `INVALID_COVER_URL` / `INVALID_PLATFORMS` errors inline.

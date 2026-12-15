@@ -12,6 +12,7 @@ import UserProfile from "../UserProfile/UserProfile.jsx";
 import NewsPanel from "../NewsPanel/NewsPanel.jsx";
 import PublicLayout from "../PublicLayout/PublicLayout.jsx";
 import FindGamers from "../FindGamers/FindGamers.jsx";
+import GameDetail from "../GameDetail/GameDetail.jsx";
 
 function App() {
   const [message, setMessage] = useState("");
@@ -171,6 +172,7 @@ function App() {
           />
 
           <Route path="/games" element={<GameList />} />
+          <Route path="/games/:gameId" element={<GameDetail />} />
           <Route path="/users" element={<FindGamers />} />
           <Route path="/profile" element={<Profile user={user} />} />
           <Route path="/users/:userId" element={<UserProfile user={user} />} />

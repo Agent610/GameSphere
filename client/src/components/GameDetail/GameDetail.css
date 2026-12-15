@@ -1,0 +1,95 @@
+.game-detail {
+  max-width: 900px;
+  margin: 40px auto;
+  padding: 24px;
+}
+
+.game-detail-back {
+  display: inline-block;
+  margin-bottom: 24px;
+  color: #2563eb;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.game-detail-back:hover {
+  text-decoration: underline;
+}
+
+.game-detail h1 {
+  margin-bottom: 24px;
+}
+
+.game-detail-cover {
+  display: block;
+  max-width: 300px;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  margin-bottom: 24px;
+}
+
+.game-detail-info {
+  line-height: 1.6;
+}
+
+.game-detail-info h2 {
+  margin-bottom: 12px;
+}
+
+.game-detail-info p {
+  margin-bottom: 16px;
+}
+
+.game-detail-info a {
+  color: #2563eb;
+  text-decoration: none;
+}
+
+.game-detail-info a:hover {
+  text-decoration: underline;
+}
+
+.game-detail-actions {
+  margin-top: 32px;
+  padding-top: 20px;
+  border-top: 1px solid #ddd;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.game-detail-actions select {
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 15px;
+}
+
+.game-detail-actions button {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 6px;
+  background-color: #2563eb;
+  color: white;
+  cursor: pointer;
+}
+
+.game-detail-actions button:hover {
+  background-color: #1d4ed8;
+}
+
+.game-detail-actions [role="status"] {
+  font-weight: 600;
+}
+@media (max-width: 600px) {
+  .game-detail {
+    margin: 20px auto;
+    padding: 16px;
+  }
+
+  .game-detail-cover {
+    max-width: 100%;
+  }
+}

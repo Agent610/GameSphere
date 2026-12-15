@@ -1,5 +1,6 @@
 import { useState } from "react";
 import "./GameCard.css";
+import { Link } from "react-router-dom";
 
 function GameCard({ game, feedback, onAddToLibrary, onAddToWishlist }) {
   const [status, setStatus] = useState("next");
@@ -24,7 +25,9 @@ function GameCard({ game, feedback, onAddToLibrary, onAddToWishlist }) {
       )}
 
       <div className="game-card-body">
-        <h3 className="game-card-title">{game.title}</h3>
+        <h3 className="game-card-title">
+          <Link to={`/games/${game._id}`}>{game.title}</Link>
+        </h3>
 
         {game.platforms?.length > 0 && (
           <p className="game-card-detail">{game.platforms.join(", ")}</p>

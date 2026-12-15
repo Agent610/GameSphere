@@ -212,6 +212,14 @@ function Profile({ user }) {
               {completedGames.length > 0 ? (
                 completedGames.map((entry) => (
                   <div key={entry._id} className="library-game">
+                    {entry.game.coverUrl && (
+                      <img
+                        className="library-game-cover"
+                        src={entry.game.coverUrl}
+                        alt={`${entry.game.title} cover`}
+                      />
+                    )}
+
                     <p key={entry._id}>{entry.game.title}</p>
 
                     <select
@@ -267,6 +275,14 @@ function Profile({ user }) {
               {nextToPlayGames.length > 0 ? (
                 nextToPlayGames.map((entry) => (
                   <div key={entry._id} className="library-game">
+                    {entry.game.coverUrl && (
+                      <img
+                        className="library-game-cover"
+                        src={entry.game.coverUrl}
+                        alt={`${entry.game.title} cover`}
+                      />
+                    )}
+
                     <p>{entry.game.title}</p>
 
                     <select
