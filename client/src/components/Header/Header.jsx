@@ -11,6 +11,7 @@ function Header({ user, onLogout }) {
       <nav className="header-nav">
         <NavLink to="/">Feed</NavLink>
         <NavLink to="/games">Games</NavLink>
+        <NavLink to="/users">Find Gamers</NavLink>
         <NavLink to="/news">News</NavLink>
         <NavLink to="/profile">Profile</NavLink>
       </nav>

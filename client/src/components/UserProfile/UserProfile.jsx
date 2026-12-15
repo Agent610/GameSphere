@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import apiRequest from "../../utils/api.js";
 import "./UserProfile.css";
 
@@ -73,6 +73,8 @@ function UserProfile({ user }) {
 
   return (
     <section className="user-profile">
+      <Link to="/users">Back to Find Gamers</Link>
+
       <h1>
         {profile
           ? `${profile.firstName} ${profile.lastName}`

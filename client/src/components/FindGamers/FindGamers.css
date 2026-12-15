@@ -1,0 +1,81 @@
+.find-gamers {
+  max-width: 800px;
+  margin: 40px auto;
+  padding: 24px;
+}
+
+.find-gamers h1 {
+  margin-bottom: 8px;
+}
+
+.find-gamers > p {
+  color: #666;
+  margin-bottom: 24px;
+}
+
+.find-gamers form {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.find-gamers input {
+  flex: 1;
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 16px;
+}
+
+.find-gamers button {
+  padding: 12px 20px;
+  border: none;
+  border-radius: 6px;
+  background-color: #2563eb;
+  color: white;
+  cursor: pointer;
+}
+
+.find-gamers button:hover {
+  background-color: #1d4ed8;
+}
+
+.find-gamers a {
+  color: #2563eb;
+  text-decoration: none;
+}
+
+.find-gamers a:hover {
+  text-decoration: underline;
+}
+
+.find-gamers > p a {
+  display: inline-block;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  width: 100%;
+}
+
+.find-gamers > p a:hover {
+  background-color: #f5f7ff;
+}
+
+.find-gamers [role="alert"] {
+  color: #b91c1c;
+}
+
+@media (max-width: 600px) {
+  .find-gamers {
+    margin: 20px auto;
+    padding: 16px;
+  }
+
+  .find-gamers form {
+    flex-direction: column;
+  }
+
+  .find-gamers button {
+    width: 100%;
+  }
+}
