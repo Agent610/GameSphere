@@ -247,6 +247,14 @@ function Profile({ user }) {
               {playingGames.length > 0 ? (
                 playingGames.map((entry) => (
                   <div key={entry._id} className="library-game">
+                    {entry.game.coverUrl && (
+                      <img
+                        className="library-game-cover"
+                        src={entry.game.coverUrl}
+                        alt={`${entry.game.title} cover`}
+                      />
+                    )}
+
                     <p>{entry.game.title}</p>
 
                     <select
@@ -318,6 +326,14 @@ function Profile({ user }) {
             {wishlist.length > 0 ? (
               wishlist.map((item) => (
                 <div key={item._id} className="wishlist-item">
+                  {item.game.coverUrl && (
+                    <img
+                      className="library-game-cover"
+                      src={item.game.coverUrl}
+                      alt={`${item.game.title} cover`}
+                    />
+                  )}
+
                   <p>{item.game.title}</p>
 
                   <button onClick={() => handleRemoveWishlistItem(item._id)}>
