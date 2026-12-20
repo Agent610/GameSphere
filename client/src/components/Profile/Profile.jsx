@@ -38,6 +38,23 @@ function Profile({ user }) {
     }
   }
 
+  async function handleLibraryUpdate(entryId, updates) {
+    try {
+      const data = await apiRequest(`/api/me/games/${entryId}`, {
+        method: "PATCH",
+        body: JSON.stringify(updates),
+      });
+
+      setLibrary((currentLibrary) =>
+        currentLibrary.map((entry) =>
+          entry._id === entryId ? data.entry : entry,
+        ),
+      );
+    } catch (error) {
+      console.error("Failed to update library entry:", error);
+    }
+  }
+
   async function handleRemoveGame(entryId) {
     try {
       await apiRequest(`/api/me/games/${entryId}`, {
@@ -201,6 +218,7 @@ function Profile({ user }) {
         )}
       </div>
 
+      {/* --Completed */}
       <div className="profile-library">
         <h2>My Game Library</h2>
         {isLoadingLibrary ? (
@@ -221,6 +239,75 @@ function Profile({ user }) {
                     )}
 
                     <p key={entry._id}>{entry.game.title}</p>
+                    <div className="library-rating">
+                      <label htmlFor={`rating-${entry._id}`}>
+                        Your Rating:
+                      </label>
+
+                      <select
+                        id={`rating-${entry._id}`}
+                        value={entry.rating ?? ""}
+                        onChange={(event) =>
+                          handleLibraryUpdate(entry._id, {
+                            rating: event.target.value
+                              ? Number(event.target.value)
+                              : null,
+                          })
+                        }
+                      >
+                        <option value="">Not Rated</option>
+                        {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((rating) => (
+                          <option key={rating} value={rating}>
+                            {rating}/10
+                          </option>
+                        ))}
+                      </select>
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleLibraryUpdate(entry._id, { rating: null })
+                        }
+                      >
+                        Clear Rating
+                      </button>
+                    </div>
+
+                    <div className="library-notes">
+                      <label htmlFor={`notes-${entry._id}`}>
+                        Personal Notes:
+                      </label>
+
+                      <textarea
+                        id={`notes-${entry._id}`}
+                        value={entry.notes ?? ""}
+                        maxLength={1000}
+                        placeholder="Write your thoughts on this game..."
+                        onChange={(event) =>
+                          setLibrary((currentLibrary) =>
+                            currentLibrary.map((gameEntry) =>
+                              gameEntry._id === entry._id
+                                ? { ...gameEntry, notes: event.target.value }
+                                : gameEntry,
+                            ),
+                          )
+                        }
+                        onBlur={(event) =>
+                          handleLibraryUpdate(entry._id, {
+                            notes: event.target.value.trim() || null,
+                          })
+                        }
+                      />
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleLibraryUpdate(entry._id, { notes: null })
+                        }
+                      >
+                        Clear Notes
+                      </button>
+                    </div>
 
                     <select
                       value={entry.status}
@@ -241,7 +328,7 @@ function Profile({ user }) {
                 <p>No completed games yet, play some games !</p>
               )}
             </div>
-
+            {/*Playing*/}
             <div className="library-group">
               <h3>Playing</h3>
               {playingGames.length > 0 ? (
@@ -256,6 +343,75 @@ function Profile({ user }) {
                     )}
 
                     <p>{entry.game.title}</p>
+                    <div className="library-rating">
+                      <label htmlFor={`rating-${entry._id}`}>
+                        Your Rating:
+                      </label>
+
+                      <select
+                        id={`rating-${entry._id}`}
+                        value={entry.rating ?? ""}
+                        onChange={(event) =>
+                          handleLibraryUpdate(entry._id, {
+                            rating: event.target.value
+                              ? Number(event.target.value)
+                              : null,
+                          })
+                        }
+                      >
+                        <option value="">Not Rated</option>
+                        {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((rating) => (
+                          <option key={rating} value={rating}>
+                            {rating}/10
+                          </option>
+                        ))}
+                      </select>
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleLibraryUpdate(entry._id, { rating: null })
+                        }
+                      >
+                        Clear Rating
+                      </button>
+                    </div>
+
+                    <div className="library-notes">
+                      <label htmlFor={`notes-${entry._id}`}>
+                        Personal Notes:
+                      </label>
+
+                      <textarea
+                        id={`notes-${entry._id}`}
+                        value={entry.notes ?? ""}
+                        maxLength={1000}
+                        placeholder="Write your thoughts on this game..."
+                        onChange={(event) =>
+                          setLibrary((currentLibrary) =>
+                            currentLibrary.map((gameEntry) =>
+                              gameEntry._id === entry._id
+                                ? { ...gameEntry, notes: event.target.value }
+                                : gameEntry,
+                            ),
+                          )
+                        }
+                        onBlur={(event) =>
+                          handleLibraryUpdate(entry._id, {
+                            notes: event.target.value.trim() || null,
+                          })
+                        }
+                      />
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleLibraryUpdate(entry._id, { notes: null })
+                        }
+                      >
+                        Clear Notes
+                      </button>
+                    </div>
 
                     <select
                       value={entry.status}
@@ -277,7 +433,7 @@ function Profile({ user }) {
                 <p>No games currently being played.</p>
               )}
             </div>
-
+            {/*Next to Play*/}
             <div className="library-group">
               <h3>Next to Play</h3>
               {nextToPlayGames.length > 0 ? (
@@ -292,6 +448,41 @@ function Profile({ user }) {
                     )}
 
                     <p>{entry.game.title}</p>
+                    <div className="library-notes">
+                      <label htmlFor={`notes-${entry._id}`}>
+                        Personal Notes:
+                      </label>
+
+                      <textarea
+                        id={`notes-${entry._id}`}
+                        value={entry.notes ?? ""}
+                        maxLength={1000}
+                        placeholder="Write your thoughts on this game..."
+                        onChange={(event) =>
+                          setLibrary((currentLibrary) =>
+                            currentLibrary.map((gameEntry) =>
+                              gameEntry._id === entry._id
+                                ? { ...gameEntry, notes: event.target.value }
+                                : gameEntry,
+                            ),
+                          )
+                        }
+                        onBlur={(event) =>
+                          handleLibraryUpdate(entry._id, {
+                            notes: event.target.value.trim() || null,
+                          })
+                        }
+                      />
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleLibraryUpdate(entry._id, { notes: null })
+                        }
+                      >
+                        Clear Notes
+                      </button>
+                    </div>
 
                     <select
                       value={entry.status}
@@ -316,7 +507,7 @@ function Profile({ user }) {
           </>
         )}
       </div>
-
+      {/*Wishlist*/}
       <div className="profile-wishlist">
         <h2>My Wishlist</h2>
         {isLoadingWishlist ? (
@@ -335,6 +526,41 @@ function Profile({ user }) {
                   )}
 
                   <p>{item.game.title}</p>
+                  <div className="library-notes">
+                    <label htmlFor={`notes-${entry._id}`}>
+                      Personal Notes:
+                    </label>
+
+                    <textarea
+                      id={`notes-${entry._id}`}
+                      value={entry.notes ?? ""}
+                      maxLength={1000}
+                      placeholder="Write your thoughts on this game..."
+                      onChange={(event) =>
+                        setLibrary((currentLibrary) =>
+                          currentLibrary.map((gameEntry) =>
+                            gameEntry._id === entry._id
+                              ? { ...gameEntry, notes: event.target.value }
+                              : gameEntry,
+                          ),
+                        )
+                      }
+                      onBlur={(event) =>
+                        handleLibraryUpdate(entry._id, {
+                          notes: event.target.value.trim() || null,
+                        })
+                      }
+                    />
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleLibraryUpdate(entry._id, { notes: null })
+                      }
+                    >
+                      Clear Notes
+                    </button>
+                  </div>
 
                   <button onClick={() => handleRemoveWishlistItem(item._id)}>
                     Remove

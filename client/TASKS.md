@@ -141,12 +141,13 @@ File: `src/components/NewsPanel/` (empty).
 0
 
 - [32 AA] **Genre filter & sort controls on GameList:** load genre options from `GET /api/games/genres` into a dropdown (`?genre=`) and add a sort selector (`?sort=popular`, `newest`, `title`) alongside the existing search and platform filters.
-- [33 DB] **Game detail page or modal** (`/games/:gameId`): clicking a `GameCard` opens a detail view loaded from `GET /api/games/:gameId`, showing the full `description`, `releaseDate`, `totalRating`, `totalRatingCount`, `igdbUrl` link, and library/wishlist actions.
+<!-- - [33 DB] **Game detail page or modal** (`/games/:gameId`): clicking a `GameCard` opens a detail view loaded from `GET /api/games/:gameId`, showing the full `description`, `releaseDate`, `totalRating`, `totalRatingCount`, `igdbUrl` link, and library/wishlist actions. -->
 - [34 AA] **"Add a game" modal/form on `/games`:** let signed-in users submit a missing game to the catalog via `POST /api/games` (`title`, `platforms`, `genres`, `description`, `coverUrl`, `releaseDate`) and handle `INVALID_COVER_URL` / `INVALID_PLATFORMS` errors inline.
 
 ### 13. Library & Profile Enhancements
 
-- [35 DB] **Library ratings and notes:** on `Profile`, let users rate (`1`–`10`) and write personal `notes` on any library entry via `PATCH /api/me/games/:entryId`, with a clear button that sends `null` (`{ rating: null }` / `{ notes: null }`).
+<!-- - [35 DB] **Library ratings and notes:** on `Profile`, let users rate (`1`–`10`) and write personal `notes` on any library entry via `PATCH /api/me/games/:entryId`, with a clear button that sends `null` (`{ rating: null }` / `{ notes: null }`). -->
+
 - [36 DB] **Library timestamps & stats:** display `startedAt` and `completedAt` on library cards (automatically set when status changes to `playing` or `completed`), plus a summary bar showing counts for Completed, Playing, and Next to Play.
 - [37 AA] **Followers / Following lists on Profile & UserProfile:** show follower and following counts on profile pages and open a modal/drawer listing `GET /api/users/:userId/followers` and `GET /api/users/:userId/following` with links to each user's `/users/:userId` page.
 - [38 DB] **Sync updated profile in App state:** when `PATCH /api/users/me` succeeds in `Profile.jsx`, update the top-level `user` state in `App.jsx` (instead of using `alert()`) so the Header and Profile immediately reflect the new name/username/platform.
