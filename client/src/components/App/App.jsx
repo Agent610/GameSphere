@@ -174,7 +174,10 @@ function App() {
           <Route path="/games" element={<GameList />} />
           <Route path="/games/:gameId" element={<GameDetail />} />
           <Route path="/users" element={<FindGamers />} />
-          <Route path="/profile" element={<Profile user={user} />} />
+          <Route
+            path="/profile"
+            element={<Profile user={user} onUserUpdate={setUser} />}
+          />
           <Route path="/users/:userId" element={<UserProfile user={user} />} />
         </Route>
 

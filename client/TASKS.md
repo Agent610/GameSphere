@@ -148,9 +148,10 @@ File: `src/components/NewsPanel/` (empty).
 
 <!-- - [35 DB] **Library ratings and notes:** on `Profile`, let users rate (`1`–`10`) and write personal `notes` on any library entry via `PATCH /api/me/games/:entryId`, with a clear button that sends `null` (`{ rating: null }` / `{ notes: null }`). -->
 
-- [36 DB] **Library timestamps & stats:** display `startedAt` and `completedAt` on library cards (automatically set when status changes to `playing` or `completed`), plus a summary bar showing counts for Completed, Playing, and Next to Play.
+<!-- - [36 DB] **Library timestamps & stats:** display `startedAt` and `completedAt` on library cards (automatically set when status changes to `playing` or `completed`), plus a summary bar showing counts for Completed, Playing, and Next to Play. -->
+
 - [37 AA] **Followers / Following lists on Profile & UserProfile:** show follower and following counts on profile pages and open a modal/drawer listing `GET /api/users/:userId/followers` and `GET /api/users/:userId/following` with links to each user's `/users/:userId` page.
-- [38 DB] **Sync updated profile in App state:** when `PATCH /api/users/me` succeeds in `Profile.jsx`, update the top-level `user` state in `App.jsx` (instead of using `alert()`) so the Header and Profile immediately reflect the new name/username/platform.
+<!-- - [38 DB] **Sync updated profile in App state:** when `PATCH /api/users/me` succeeds in `Profile.jsx`, update the top-level `user` state in `App.jsx` (instead of using `alert()`) so the Header and Profile immediately reflect the new name/username/platform. -->
 
 ### 14. Social & Account Management
 

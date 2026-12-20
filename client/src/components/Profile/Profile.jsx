@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import apiRequest from "../../utils/api.js";
 import "./Profile.css";
 
-function Profile({ user }) {
+function Profile({ user, onUserUpdate }) {
   const [library, setLibrary] = useState([]);
   const [wishlist, setWishlist] = useState([]);
   const [isLoadingLibrary, setIsLoadingLibrary] = useState(true);
@@ -87,17 +87,17 @@ function Profile({ user }) {
     event.preventDefault();
 
     try {
-      await apiRequest("/api/users/me", {
+      const data = await apiRequest("/api/users/me", {
         method: "PATCH",
         body: JSON.stringify(profileForm),
       });
 
-      alert("Profile updated successfully.");
+      onUserUpdate(data.user);
+
+      setIsEditing(false);
     } catch (error) {
       console.error("Failed to update profile:", error);
-      alert("Failed to update the profile try again.");
     }
-    setIsEditing(false);
   }
 
   function handleProfileChange(event) {
@@ -221,6 +221,23 @@ function Profile({ user }) {
       {/* --Completed */}
       <div className="profile-library">
         <h2>My Game Library</h2>
+        <div className="library-summary">
+          <div>
+            <strong>{completedGames.length}</strong>
+            <span>Completed</span>
+          </div>
+
+          <div>
+            <strong>{playingGames.length}</strong>
+            <span>Playing</span>
+          </div>
+
+          <div>
+            <strong>{nextToPlayGames.length}</strong>
+            <span>Next to Play</span>
+          </div>
+        </div>
+
         {isLoadingLibrary ? (
           <p>Loading your library...</p>
         ) : (
@@ -236,6 +253,15 @@ function Profile({ user }) {
                         src={entry.game.coverUrl}
                         alt={`${entry.game.title} cover`}
                       />
+                    )}
+
+                    <h4>{entry.game.title}</h4>
+
+                    {entry.completedAt && (
+                      <p className="library-date">
+                        Completed:{" "}
+                        {new Date(entry.completedAt).toLocaleDateString()}
+                      </p>
                     )}
 
                     <p key={entry._id}>{entry.game.title}</p>
@@ -328,6 +354,7 @@ function Profile({ user }) {
                 <p>No completed games yet, play some games !</p>
               )}
             </div>
+
             {/*Playing*/}
             <div className="library-group">
               <h3>Playing</h3>
@@ -340,6 +367,15 @@ function Profile({ user }) {
                         src={entry.game.coverUrl}
                         alt={`${entry.game.title} cover`}
                       />
+                    )}
+
+                    <h4>{entry.game.title}</h4>
+
+                    {entry.startedAt && (
+                      <p className="library-date">
+                        Started:{" "}
+                        {new Date(entry.startedAt).toLocaleDateString()}
+                      </p>
                     )}
 
                     <p>{entry.game.title}</p>
@@ -507,6 +543,7 @@ function Profile({ user }) {
           </>
         )}
       </div>
+
       {/*Wishlist*/}
       <div className="profile-wishlist">
         <h2>My Wishlist</h2>
@@ -526,41 +563,6 @@ function Profile({ user }) {
                   )}
 
                   <p>{item.game.title}</p>
-                  <div className="library-notes">
-                    <label htmlFor={`notes-${entry._id}`}>
-                      Personal Notes:
-                    </label>
-
-                    <textarea
-                      id={`notes-${entry._id}`}
-                      value={entry.notes ?? ""}
-                      maxLength={1000}
-                      placeholder="Write your thoughts on this game..."
-                      onChange={(event) =>
-                        setLibrary((currentLibrary) =>
-                          currentLibrary.map((gameEntry) =>
-                            gameEntry._id === entry._id
-                              ? { ...gameEntry, notes: event.target.value }
-                              : gameEntry,
-                          ),
-                        )
-                      }
-                      onBlur={(event) =>
-                        handleLibraryUpdate(entry._id, {
-                          notes: event.target.value.trim() || null,
-                        })
-                      }
-                    />
-
-                    <button
-                      type="button"
-                      onClick={() =>
-                        handleLibraryUpdate(entry._id, { notes: null })
-                      }
-                    >
-                      Clear Notes
-                    </button>
-                  </div>
 
                   <button onClick={() => handleRemoveWishlistItem(item._id)}>
                     Remove

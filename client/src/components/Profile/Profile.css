@@ -42,3 +42,29 @@
   padding: 10px;
   cursor: pointer;
 }
+
+.library-summary {
+  display: flex;
+  justify-content: space-around;
+  gap: 16px;
+  padding: 20px;
+  margin: 16px 0 24px;
+  background-color: #f3f4f6;
+}
+
+.library-summary div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.library-summary strong {
+  font-size: 24px;
+  color: #333;
+}
+
+.library-summary span {
+  font-size: 14px;
+  color: #555;
+}
