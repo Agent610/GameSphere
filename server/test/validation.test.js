@@ -121,9 +121,9 @@ test("parseFeed handles single items, strips WordPress footers, and throws on no
     <rss version="2.0"><channel>
       <title>Single Blog</title>
       <item>
-        <title>Patch Notes</title>
+        <title><![CDATA[Halo&#8217;s Patch Notes &amp; Roadmap]]></title>
         <link>https://example.com/patch</link>
-        <description><![CDATA[<p>Big update!</p><p>The post Patch Notes appeared first on Single Blog.</p>]]></description>
+        <description><![CDATA[<p>Today, we&#8217;re excited &mdash; big update&#x21;</p><p>The post Patch Notes appeared first on Single Blog.</p>]]></description>
         <content:encoded><![CDATA[<img src="https://example.com/inline.png" />]]></content:encoded>
       </item>
     </channel></rss>`;
@@ -131,9 +131,9 @@ test("parseFeed handles single items, strips WordPress footers, and throws on no
   const items = parseFeed(singleItemRss);
   assert.equal(items.length, 1);
   assert.deepEqual(items[0], {
-    title: "Patch Notes",
+    title: "Halo’s Patch Notes & Roadmap",
     url: "https://example.com/patch",
-    summary: "Big update!",
+    summary: "Today, we’re excited — big update!",
     imageUrl: "https://example.com/inline.png",
     publishedAt: undefined,
     source: "Single Blog",

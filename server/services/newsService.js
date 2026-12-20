@@ -64,11 +64,49 @@ function textOf(value) {
   return typeof value?.["#text"] === "string" ? value["#text"] : "";
 }
 
+// Decodes HTML entities that fast-xml-parser leaves untouched inside CDATA
+// sections (for example "we&#8217;re" or "&amp;" in WordPress RSS feeds).
+const NAMED_HTML_ENTITIES = {
+  amp: "&",
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  apos: "'",
+  nbsp: " ",
+  rsquo: "’",
+  lsquo: "‘",
+  rdquo: "”",
+  ldquo: "“",
+  mdash: "—",
+  ndash: "–",
+  hellip: "…",
+};
+
+function decodeHtmlEntities(value) {
+  return value.replace(
+    /&(?:#(\d+)|#x([0-9a-f]+)|([a-z]+));/gi,
+    (match, dec, hex, named) => {
+      if (dec) {
+        const codePoint = Number.parseInt(dec, 10);
+        return codePoint >= 0 && codePoint <= 0x10ffff
+          ? String.fromCodePoint(codePoint)
+          : match;
+      }
+      if (hex) {
+        const codePoint = Number.parseInt(hex, 16);
+        return codePoint >= 0 && codePoint <= 0x10ffff
+          ? String.fromCodePoint(codePoint)
+          : match;
+      }
+      return NAMED_HTML_ENTITIES[named.toLowerCase()] ?? match;
+    },
+  );
+}
+
 // Feed descriptions contain HTML. The client shows the summary as plain text,
-// so remove the tags, tidy the spacing, and shorten long ones.
+// so remove the tags, decode entities, tidy the spacing, and shorten long ones.
 function toSummary(html) {
-  const text = html
-    .replace(/<[^>]*>/g, " ")
+  const text = decodeHtmlEntities(html.replace(/<[^>]*>/g, " "))
     // WordPress feeds end with "The post <title> appeared first on <site>."
     .replace(/\s*The post .* appeared first on .*$/s, "")
     .replace(/\s+/g, " ")
@@ -126,7 +164,7 @@ export function parseFeed(xml, sourceName) {
       return [];
     }
     // An article without a title or a safe link is no use to the news panel.
-    const title = textOf(item.title).trim();
+    const title = decodeHtmlEntities(textOf(item.title)).trim();
     const url = safeUrl(textOf(item.link));
     if (!title || !url) {
       return [];

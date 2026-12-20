@@ -174,3 +174,12 @@ File: `src/components/NewsPanel/` (empty).
 - [49 AA] **"Recommended for You" shelf on `/games`:** load `GET /api/me/recommendations` for signed-in users and show personalized picks above the catalog.
 - [50 DB] **Community Reviews on Game Detail (`/games/:gameId`):** show GameSphere's community average rating and player notes from `GET /api/games/:gameId/reviews`.
 - [51 DB] **Change Password form in Profile settings:** add a password update form calling `PATCH /api/auth/password` (`currentPassword`, `newPassword`).
+
+### 17. UI & Visual Polish Bugs (from QA Review)
+
+- [52] **Fix low-contrast default blue links on dark cards:** style game title links on `GameCard` and `"Read More"` links in `NewsPanel` with a high-contrast light/purple color instead of default browser blue.
+- [53] **Auto-dismiss or make the `"Welcome back!"` banner closable:** currently it stays fixed at the bottom center across all pages and overlaps the Footer contributor names. Auto-hide it after ~3–4 seconds and/or add a close (`×`) button.
+- [54] **Match `FindGamers` search bar to the dark theme:** restyle the white input (where `"Search by name or username"` gets truncated) and blue button to match the dark input + purple button styling used on `GameList`.
+- [55] **Remove duplicate game title on `Profile` library entries:** each library item currently renders the game title twice (once above the `Completed:` date and again right below it). Keep only one title per card.
+- [56] **Style `Profile` page, stats bar, and library cards to match the dark theme:** add proper page container/padding, switch the bright white stats bar and raw browser buttons/selects/textarea (`Edit Profile`, `Clear Rating`, `Clear Notes`, `Remove`) to the dark card + purple accent theme, and display library entries in a responsive grid like `GameList`.
+- [57] **Match `NewsPanel` cards to the dark slate card theme:** give the standalone `/news` page a centered max-width container and update the pure-black thin-bordered news cards to match the dark card surface/border styling used on `Feed` and `GameList`.
