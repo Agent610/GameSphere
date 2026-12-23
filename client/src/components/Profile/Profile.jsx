@@ -8,6 +8,10 @@ function Profile({ user, onUserUpdate }) {
   const [isLoadingLibrary, setIsLoadingLibrary] = useState(true);
   const [isLoadingWishlist, setIsLoadingWishlist] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
+  const [profileSuccess, setProfileSuccess] = useState("");
+  const [profileError, setProfileError] = useState("");
+  const [libraryError, setLibraryError] = useState("");
+  const [wishlistError, setWishlistError] = useState("");
 
   const [profileForm, setProfileForm] = useState({
     firstName: user.firstName,
@@ -25,6 +29,8 @@ function Profile({ user, onUserUpdate }) {
   const nextToPlayGames = library.filter((entry) => entry.status === "next");
 
   async function handleStatusChange(entryId, newStatus) {
+    setLibraryError("");
+
     try {
       await apiRequest(`/api/me/games/${entryId}`, {
         method: "PATCH",
@@ -34,11 +40,13 @@ function Profile({ user, onUserUpdate }) {
       const data = await apiRequest("/api/me/games");
       setLibrary(data.games);
     } catch (error) {
-      console.error("Failed to update game status:", error);
+      setLibraryError(error.message || "Failed to update game status.");
     }
   }
 
   async function handleLibraryUpdate(entryId, updates) {
+    setLibraryError("");
+
     try {
       const data = await apiRequest(`/api/me/games/${entryId}`, {
         method: "PATCH",
@@ -51,11 +59,13 @@ function Profile({ user, onUserUpdate }) {
         ),
       );
     } catch (error) {
-      console.error("Failed to update library entry:", error);
+      setLibraryError(error.message || "Failed to update library entry.");
     }
   }
 
   async function handleRemoveGame(entryId) {
+    setLibraryError("");
+
     try {
       await apiRequest(`/api/me/games/${entryId}`, {
         method: "DELETE",
@@ -65,11 +75,13 @@ function Profile({ user, onUserUpdate }) {
         currentLibrary.filter((entry) => entry._id !== entryId),
       );
     } catch (error) {
-      console.error("Failed to remove game:", error);
+      setLibraryError(error.message || "Failed to remove game.");
     }
   }
 
   async function handleRemoveWishlistItem(itemId) {
+    setWishlistError("");
+
     try {
       await apiRequest(`/api/me/wishlist/${itemId}`, {
         method: "DELETE",
@@ -79,12 +91,15 @@ function Profile({ user, onUserUpdate }) {
         currentWishlist.filter((item) => item._id !== itemId),
       );
     } catch (error) {
-      console.error("Failed to remove wishlist item:", error);
+      setWishlistError(error.message || "Failed to remove wishlist item.");
     }
   }
 
   async function handleProfileUpdate(event) {
     event.preventDefault();
+
+    setProfileSuccess("");
+    setProfileError("");
 
     try {
       const data = await apiRequest("/api/users/me", {
@@ -94,9 +109,10 @@ function Profile({ user, onUserUpdate }) {
 
       onUserUpdate(data.user);
 
+      setProfileSuccess("Profile updated successfully!");
       setIsEditing(false);
     } catch (error) {
-      console.error("Failed to update profile:", error);
+      setProfileError(error.message || "Failed to update profile.");
     }
   }
 
@@ -115,7 +131,7 @@ function Profile({ user, onUserUpdate }) {
         const data = await apiRequest("/api/me/games");
         setLibrary(data.games);
       } catch (error) {
-        console.error("Failed to load game library:", error);
+        setLibraryError(error.message || "Failed to load game library.");
       } finally {
         setIsLoadingLibrary(false);
       }
@@ -126,7 +142,7 @@ function Profile({ user, onUserUpdate }) {
         const data = await apiRequest("/api/me/wishlist");
         setWishlist(data.items);
       } catch (error) {
-        console.error("Failed to load wishlist:", error);
+        setWishlistError(error.message || "Failed to load wishlist.");
       } finally {
         setIsLoadingWishlist(false);
       }
@@ -139,6 +155,11 @@ function Profile({ user, onUserUpdate }) {
   return (
     <section className="profile">
       <h1>My Profile</h1>
+      {profileSuccess && (
+        <p className="profile-success" role="status">
+          {profileSuccess}
+        </p>
+      )}
 
       <div className="profile-info">
         <div className="profile-info-item">
@@ -166,6 +187,11 @@ function Profile({ user, onUserUpdate }) {
           <div className="profile-modal-overlay">
             <div className="profile-modal">
               <h2>Edit Profile</h2>
+              {profileError && (
+                <p className="profile-error" role="alert">
+                  {profileError}
+                </p>
+              )}
 
               <form onSubmit={handleProfileUpdate}>
                 <label>
@@ -221,6 +247,12 @@ function Profile({ user, onUserUpdate }) {
       {/* --Completed */}
       <div className="profile-library">
         <h2>My Game Library</h2>
+        {libraryError && (
+          <p className="profile-error" role="alert">
+            {libraryError}
+          </p>
+        )}
+
         <div className="library-summary">
           <div>
             <strong>{completedGames.length}</strong>
@@ -547,6 +579,11 @@ function Profile({ user, onUserUpdate }) {
       {/*Wishlist*/}
       <div className="profile-wishlist">
         <h2>My Wishlist</h2>
+        {wishlistError && (
+          <p className="profile-error" role="alert">
+            {wishlistError}
+          </p>
+        )}
         {isLoadingWishlist ? (
           <p>Loading your wishlist...</p>
         ) : (

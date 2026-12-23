@@ -161,7 +161,8 @@ File: `src/components/NewsPanel/` (empty).
 
 ### 15. UX Polish & Accessibility
 
-- [42 DB] **Replace `alert()` calls with inline UI feedback:** replace browser `alert()` dialogs in `Profile.jsx` (and any other components) with styled success/error banners or toast notifications.
+<!-- - [42 DB] **Replace `alert()` calls with inline UI feedback:** replace browser `alert()` dialogs in `Profile.jsx` (and any other components) with styled success/error banners or toast notifications. -->
+
 - [43 AA] **404 Not Found page:** add a catch-all `*` route in React Router so unknown URLs show a clean "Page not found" screen with a link back to `/`.
 - [44 DB AA ] **Keyboard & screen-reader accessibility pass:** ensure all modals/dropdowns can be closed with `Escape`, icon-only buttons have `aria-label`, images have descriptive `alt` text, and form errors are announced cleanly.
 
