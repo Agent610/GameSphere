@@ -156,7 +156,7 @@ File: `src/components/NewsPanel/` (empty).
 ### 14. Social & Account Management
 
 - [39 AA] **Single post view** (`/posts/:postId`): add a route that loads `GET /api/posts/:postId` so posts can be linked/shared directly, with graceful `404` handling if a post was deleted.
-- [40 DB] **Link a game when creating or editing a post:** in `Feed`, add an optional game picker (searching `GET /api/games?q=...`) to `POST /api/posts` and `PATCH /api/posts/:postId`, plus a "Remove game" option (`{ gameId: null }`).
+<!-- - [40 DB] **Link a game when creating or editing a post:** in `Feed`, add an optional game picker (searching `GET /api/games?q=...`) to `POST /api/posts` and `PATCH /api/posts/:postId`, plus a "Remove game" option (`{ gameId: null }`). -->
 - [41 AA] **Delete account flow:** in `Profile` settings, add a "Delete Account" button with a confirmation modal that calls `DELETE /api/users/me`, clears `localStorage`, resets `user` state, and redirects to `/login`.
 
 ### 15. UX Polish & Accessibility
@@ -175,7 +175,7 @@ File: `src/components/NewsPanel/` (empty).
 - [50 DB] **Community Reviews on Game Detail (`/games/:gameId`):** show GameSphere's community average rating and player notes from `GET /api/games/:gameId/reviews`.
 - [51 DB] **Change Password form in Profile settings:** add a password update form calling `PATCH /api/auth/password` (`currentPassword`, `newPassword`).
 
-### 17. UI & Visual Polish Bugs (from QA Review)
+### 17. UI & Visual Polish Bugs (from QA Review) (Finish all tasks first :D)
 
 - [52] **Fix low-contrast default blue links on dark cards:** style game title links on `GameCard` and `"Read More"` links in `NewsPanel` with a high-contrast light/purple color instead of default browser blue.
 - [53] **Auto-dismiss or make the `"Welcome back!"` banner closable:** currently it stays fixed at the bottom center across all pages and overlaps the Footer contributor names. Auto-hide it after ~3–4 seconds and/or add a close (`×`) button.

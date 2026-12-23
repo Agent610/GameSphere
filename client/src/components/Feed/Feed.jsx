@@ -14,9 +14,41 @@ function Feed({ user }) {
   const [isPosting, setIsPosting] = useState(false);
   const [postError, setPostError] = useState("");
 
+  const [gameSearch, setGameSearch] = useState("");
+  const [games, setGames] = useState([]);
+  const [selectedGame, setSelectedGame] = useState(null);
+  const [isSearchingGames, setIsSearchingGames] = useState(false);
+
   const trimmedLength = newContent.trim().length;
+
   const canPost =
     trimmedLength > 0 && trimmedLength <= MAX_POST_LENGTH && !isPosting;
+
+  useEffect(() => {
+    if (!gameSearch.trim()) {
+      setGames([]);
+      return;
+    }
+
+    const timeoutId = setTimeout(async () => {
+      setIsSearchingGames(true);
+
+      try {
+        const data = await apiRequest(
+          `/api/games?=${encodeURIComponent(gameSearch.trim())}`,
+        );
+
+        setGames(data.games || []);
+      } catch (error) {
+        console.error("Failed to search games:", error);
+        setGames([]);
+      } finally {
+        setIsSearchingGames(false);
+      }
+    }, 300);
+
+    return () => clearTimeout(timeoutId);
+  }, [gameSearch]);
 
   useEffect(() => {
     async function fetchFeed() {
@@ -42,12 +74,18 @@ function Feed({ user }) {
     try {
       const data = await apiRequest("/api/posts", {
         method: "POST",
-        body: JSON.stringify({ content: newContent.trim() }),
+        body: JSON.stringify({
+          content: newContent.trim(),
+          gameId: selectedGame?._id || null,
+        }),
       });
 
       // The newest post goes first, matching the feed's newest-first order.
       setPosts((currentPosts) => [data.post, ...currentPosts]);
       setNewContent("");
+      setSelectedGame(null);
+      setGameSearch("");
+      setGames([]);
     } catch (error) {
       setPostError(error.message);
     } finally {
@@ -56,10 +94,10 @@ function Feed({ user }) {
   }
 
   // PostCard catches the error from these two and shows it on the card.
-  async function handleUpdatePost(postId, content) {
+  async function handleUpdatePost(postId, content, gameId) {
     const data = await apiRequest(`/api/posts/${postId}`, {
       method: "PATCH",
-      body: JSON.stringify({ content }),
+      body: JSON.stringify({ content, gameId }),
     });
 
     setPosts((currentPosts) =>
@@ -90,6 +128,57 @@ function Feed({ user }) {
           onChange={(event) => setNewContent(event.target.value)}
           rows={3}
         />
+
+        <div className="feed-game-picker">
+          <label htmlFor="game-search">Include a game (optional)</label>
+
+          <input
+            id="game-search"
+            type="text"
+            placeholder="Search games...."
+            value={gameSearch}
+            onChange={(event) => {
+              setGameSearch(event.target.value);
+              setSelectedGame(null);
+            }}
+          />
+
+          {isSearchingGames && <p>Please Wait, Searching for games ....</p>}
+
+          {games.length > 0 && !selectedGame && (
+            <ul>
+              {games.map((game) => (
+                <li key={game._id}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedGame(game);
+                      setGameSearch(game.title);
+                      setGames([]);
+                    }}
+                  >
+                    {game.title}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {selectedGame && (
+            <p>
+              Selected game: <strong>{selectedGame.title}</strong>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedGame(null);
+                  setGameSearch("");
+                }}
+              >
+                Remove game
+              </button>
+            </p>
+          )}
+        </div>
 
         <div className="feed-new-post-footer">
           <span

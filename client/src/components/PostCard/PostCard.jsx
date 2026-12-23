@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import "./PostCard.css";
+import apiRequest from "../../utils/api.js";
 
 const MAX_POST_LENGTH = 2000;
 
@@ -17,8 +18,38 @@ function PostCard({ post, isOwner, onUpdate, onDelete }) {
   const [editContent, setEditContent] = useState(post.content);
   const [error, setError] = useState("");
 
+  const [gameSearch, setGameSearch] = useState("");
+  const [games, setGames] = useState([]);
+  const [selectedGame, setSelectedGame] = useState(post.game || null);
+  const [isSearchingGames, setIsSearchingGames] = useState(false);
+
   const trimmedLength = editContent.trim().length;
   const canSave = trimmedLength > 0 && trimmedLength <= MAX_POST_LENGTH;
+  useEffect(() => {
+    if (!gameSearch.trim()) {
+      setGames([]);
+      return;
+    }
+
+    const timeoutId = setTimeout(async () => {
+      setIsSearchingGames(true);
+
+      try {
+        const data = await apiRequest(
+          `/api/games?q=${encodeURIComponent(gameSearch.trim())}`,
+        );
+
+        setGames(data.games || []);
+      } catch (error) {
+        console.error("Failed to search games, try again:", error);
+        setGames([]);
+      } finally {
+        setIsSearchingGames(false);
+      }
+    }, 300);
+
+    return () => clearTimeout(timeoutId);
+  }, [gameSearch]);
 
   // Your own name opens your Profile page. On /users/<your id> the page
   // would offer to follow yourself.
@@ -34,7 +65,8 @@ function PostCard({ post, isOwner, onUpdate, onDelete }) {
     event.preventDefault();
 
     try {
-      await onUpdate(post._id, editContent.trim());
+      await onUpdate(post._id, editContent.trim(), selectedGame?._id || null);
+
       setIsEditing(false);
       setError("");
     } catch (error) {
@@ -71,6 +103,64 @@ function PostCard({ post, isOwner, onUpdate, onDelete }) {
             onChange={(event) => setEditContent(event.target.value)}
             rows={4}
           />
+
+          <div className="post-card-game-picker">
+            <label htmlFor={`game-search-${post._id}`}>
+              Change linked game
+            </label>
+
+            <input
+              id={`game-search-${post._id}`}
+              type="text"
+              placeholder="Search for games..."
+              value={gameSearch}
+              onChange={(event) => {
+                setGameSearch(event.target.value);
+                setSelectedGame(null);
+              }}
+            />
+
+            {isSearchingGames && <p>Please Wait, Searching for games...</p>}
+
+            {games.length > 0 && (
+              <ul>
+                {games.map((game) => (
+                  <li key={game._id}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedGame(game);
+                        setGameSearch("");
+                        setGames([]);
+                      }}
+                    >
+                      {game.title}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {selectedGame && (
+              <p>
+                Linked game: <strong>{selectedGame.title}</strong>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedGame(null);
+                    setGameSearch("");
+                    setGames([]);
+                  }}
+                >
+                  Remove Game
+                </button>
+              </p>
+            )}
+
+            {!selectedGame && !gameSearch && (
+              <p>No game are currently linked, link one</p>
+            )}
+          </div>
 
           <div className="post-card-buttons">
             <span className="post-card-count">
